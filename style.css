@@ -599,3 +599,220 @@ body.is-admin #btnAgregarEjercicio { display: inline-block !important; margin: 8
 
 /* Ocultar la entrada administrativa a cuentas que no tengan permisos. */
 .menu-item[hidden] { display: none !important; }
+
+
+/* ==========================================================
+   INICIO — pensado primero para celular (negro / gris / blanco)
+   Ajustes de la imagen: variables al comienzo de .inicio
+   ========================================================== */
+.inicio {
+  --ini-surface: #141414;
+  --ini-line: #2a2a2a;
+  --ini-text: #f2f2f2;
+  --ini-muted: #9a9a9a;
+  --hero-img: url('hero.jpg');
+  --hero-pos: 50% 15%;      /* qué parte de la foto se ve: X Y (subí o bajá el 2.º número) */
+  --hero-img-width: 88%;    /* ancho de la zona de imagen en el celular */
+  max-width: 980px;
+  margin: 0 auto 24px;
+}
+
+/* En el celular el inicio aprovecha todo el ancho */
+@media (max-width: 719px) {
+  .main-content:has(.inicio) { padding: 14px; }
+}
+
+.inicio-hero {
+  position: relative;
+  min-height: 560px;
+  min-height: min(82svh, 640px);
+  display: flex;
+  align-items: flex-end;
+  border: 1px solid var(--ini-line);
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 85% 10%, #2a2a2a 0%, transparent 60%),
+    var(--ini-surface);
+}
+
+/* Foto vertical: arriba a la derecha, se funde hacia abajo y hacia la izquierda */
+.inicio-hero-img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--hero-img-width);
+  background-image: var(--hero-img);
+  background-size: cover;
+  background-position: var(--hero-pos);
+  background-repeat: no-repeat;
+  filter: grayscale(1) contrast(1.05) brightness(.95);  /* borrá esta línea para ver la foto a color */
+}
+
+.inicio-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, var(--ini-surface) 0%, rgba(20,20,20,.92) 36%, rgba(20,20,20,.35) 62%, transparent 82%),
+    linear-gradient(90deg, var(--ini-surface) 0%, rgba(20,20,20,.5) 28%, transparent 62%);
+}
+
+.inicio-hero-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 24px 20px 22px;
+}
+
+.inicio-saludo {
+  color: var(--ini-muted);
+  font-size: .95rem;
+  margin-bottom: 10px;
+}
+
+.inicio-saludo #userDisplayName {
+  display: inline-block;
+  color: var(--ini-text);
+  font-weight: 600;
+  text-transform: lowercase;
+}
+
+.inicio-saludo #userDisplayName::first-letter {
+  text-transform: uppercase;
+}
+
+.inicio-title {
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: clamp(3.2rem, 15vw, 4.8rem);
+  line-height: .92;
+  letter-spacing: -.5px;
+  text-transform: uppercase;
+  color: var(--ini-text);
+  margin-bottom: 14px;
+}
+
+.inicio-lead {
+  color: #c4c4c4;
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 32ch;
+  margin-bottom: 20px;
+}
+
+/* Botones grandes y apilados: cómodos para el pulgar */
+.inicio-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inicio-btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: .95rem;
+  font-weight: 700;
+  padding: 13px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  text-align: center;
+  transition: background .2s, color .2s, border-color .2s;
+}
+
+.inicio-btn.primary {
+  background: var(--ini-text);
+  color: #0d0d0d;
+  border: 1px solid var(--ini-text);
+}
+
+.inicio-btn.primary:hover { background: #d9d9d9; border-color: #d9d9d9; }
+
+.inicio-btn.ghost {
+  background: rgba(20,20,20,.55);
+  color: var(--ini-text);
+  border: 1px solid #6a6a6a;
+}
+
+.inicio-btn.ghost:hover { border-color: var(--ini-text); background: rgba(255,255,255,.08); }
+
+/* Accesos a las secciones */
+.inicio-tiles {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.inicio-tile {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  column-gap: 14px;
+  row-gap: 2px;
+  align-items: center;
+  min-height: 72px;
+  text-align: left;
+  background: var(--ini-surface);
+  color: var(--ini-text);
+  border: 1px solid var(--ini-line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+
+.inicio-tile:hover,
+.inicio-tile:active { border-color: #6a6a6a; background: #181818; }
+
+.inicio-tile svg {
+  grid-row: 1 / span 2;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #1f1f1f;
+  border: 1px solid var(--ini-line);
+  fill: none;
+  stroke: var(--ini-text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.inicio-tile-title { font-weight: 700; font-size: 1rem; align-self: end; }
+.inicio-tile-text { color: var(--ini-muted); font-size: .85rem; line-height: 1.4; align-self: start; }
+
+.inicio-btn:focus-visible,
+.inicio-tile:focus-visible {
+  outline: 2px solid var(--ini-text);
+  outline-offset: 3px;
+}
+
+/* Celulares grandes / tablet vertical: botones en fila */
+@media (min-width: 480px) {
+  .inicio-cta { flex-direction: row; flex-wrap: wrap; }
+  .inicio-btn { width: auto; }
+}
+
+/* Escritorio: la foto ocupa solo la derecha y el texto va a la izquierda */
+@media (min-width: 720px) {
+  .inicio { --hero-img-width: 58%; }
+  .inicio-hero { min-height: 480px; align-items: center; }
+  .inicio-hero-content { padding: 48px; max-width: 520px; }
+  .inicio-hero-img { opacity: .85; }
+  .inicio-title { font-size: clamp(3.2rem, 7vw, 5.6rem); }
+  .inicio-hero::after {
+    background:
+      linear-gradient(0deg, var(--ini-surface) 0%, transparent 28%),
+      linear-gradient(90deg, var(--ini-surface) 0%, var(--ini-surface) 36%, rgba(20,20,20,0) 78%);
+  }
+  .inicio-tiles { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .inicio-tile { grid-template-columns: 1fr; row-gap: 8px; padding: 22px; }
+  .inicio-tile svg { grid-row: auto; margin-bottom: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inicio-btn, .inicio-tile { transition: none; }
+}
