@@ -3,31 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MaxHybrid Training</title>
-  <link rel="icon" type="image/jpeg" href="./media/logomax.jfif">
+  <title>Max Hybrid Training App</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
   <!-- PANTALLA DE ACCESO (LOGIN / REGISTRO) -->
-  <div id="auth-screen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0d0d0d; z-index: 9999; display: flex; justify-content: center; align-items: center; padding: 20px;">
-    <div class="card" style="width: 100%; max-width: 400px; border: 1px solid #333;">
-      <div class="card-header" style="text-align: center; border-bottom: 1px solid #222; padding-bottom: 15px; margin-bottom: 15px;">
-        <h2 style="color: #ff3b30; letter-spacing: 1px;">MAX HYBRID ACCESS</h2>
+  <div id="auth-screen">
+    <div class="auth-photo" aria-hidden="true"></div>
+
+    <div class="auth-panel">
+      <div class="auth-brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+        <span>MAX HYBRID</span>
       </div>
-      <form id="authForm" style="display: flex; flex-direction: column; gap: 12px;">
-        <input type="email" id="authEmail" placeholder="Correo electrónico" required style="background: #1a1a1a; color: #fff; padding: 12px; border: 1px solid #333; border-radius: 6px; outline: none;">
-        
-        <div style="position: relative; width: 100%;">
-          <input type="password" id="authPassword" placeholder="Contraseña" required style="background: #1a1a1a; color: #fff; padding: 12px; padding-right: 40px; border: 1px solid #333; border-radius: 6px; outline: none; width: 100%;">
-          <button type="button" id="togglePassword" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.1rem; color: #888;">👁️</button>
+
+      <div class="auth-head">
+        <h1 class="auth-title" id="authTitle">Tu plan.<br>Tu progreso.</h1>
+        <p class="auth-sub" id="authSub">Iniciá sesión para ver tu rutina y tus comidas.</p>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <div class="auth-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>
+          <input type="email" id="authEmail" placeholder="Correo electrónico" required autocomplete="email" aria-label="Correo electrónico">
         </div>
 
-        <button type="submit" id="authSubmitBtn" style="background: #ff3b30; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; text-transform: uppercase;">INICIAR SESIÓN</button>
-        <button type="button" id="authToggleBtn" style="background: transparent; color: #888; border: 1px dashed #444; padding: 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; width: 100%;">¿No tienes cuenta? Regístrate aquí</button>
+        <div class="auth-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>
+          <input type="password" id="authPassword" placeholder="Contraseña" required autocomplete="current-password" aria-label="Contraseña">
+          <button type="button" id="togglePassword" aria-label="Mostrar u ocultar la contraseña">👁️</button>
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="auth-submit">Iniciar sesión</button>
+        <button type="button" id="authToggleBtn" class="auth-toggle">¿No tenés cuenta? Registrate acá</button>
       </form>
     </div>
   </div>
@@ -87,22 +99,60 @@
           </div>
         </div>
 
-        <div class="inicio-tiles">
-          <button type="button" class="inicio-tile" data-goto="sec-entrenamiento">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
-            <span class="inicio-tile-title">Entrenamiento</span>
-            <span class="inicio-tile-text">Tu rutina de cada día, con video y técnica de cada ejercicio.</span>
-          </button>
-          <button type="button" class="inicio-tile" data-goto="sec-nutricion">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v8a3 3 0 0 0 3 3v7M8 3v6M11 3v8a3 3 0 0 1-3 3M18 21V3c-2.5 1.5-4 4.5-4 8v3h4"/></svg>
-            <span class="inicio-tile-title">Nutrición</span>
-            <span class="inicio-tile-text">Tus comidas de la semana con ingredientes y preparación.</span>
-          </button>
-          <button type="button" class="inicio-tile" data-goto="sec-progreso">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 16V5"/></svg>
-            <span class="inicio-tile-title">Progreso</span>
-            <span class="inicio-tile-text">Registrá tus cargas y mirá cómo evolucionás.</span>
-          </button>
+        <!-- Tarjetas con foto (decorativas): media/fuerza.jpg y media/nutricio.jpg -->
+        <div class="inicio-banda">
+          <figure class="foto foto-fuerza">
+            <figcaption>
+              <span class="foto-num">01</span>
+              <strong>Fuerza</strong>
+              <small>Rutinas pensadas para ganar fuerza y masa muscular.</small>
+            </figcaption>
+          </figure>
+          <figure class="foto foto-nutricion">
+            <figcaption>
+              <span class="foto-num">02</span>
+              <strong>Nutrición</strong>
+              <small>Comidas simples para acompañar cada entrenamiento.</small>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="inicio-panel">
+
+          <!-- Hábitos de hoy: se marcan con un toque y se reinician cada día -->
+          <section class="habitos" aria-labelledby="habitosTitulo">
+            <div class="panel-head">
+              <h2 class="panel-title" id="habitosTitulo">Hábitos de hoy</h2>
+              <span class="habitos-count" id="habitosCount">0/4</span>
+            </div>
+            <div class="habitos-bar" aria-hidden="true"><span id="habitosBar"></span></div>
+            <div class="habitos-grid">
+              <button type="button" class="habito" data-habito="agua" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.2 6 10.2a6 6 0 0 1-12 0C6 10.2 8.5 7.2 12 3z"/></svg>
+                <b>Agua</b><small>Hidratate durante el día</small>
+              </button>
+              <button type="button" class="habito" data-habito="sueno" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+                <b>Sueño</b><small>Descansá bien esta noche</small>
+              </button>
+              <button type="button" class="habito" data-habito="proteina" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18c0 5-4 8-9 8s-9-3-9-8zM9 7c0-1.2.9-1.8.9-3M14 7c0-1.2.9-1.8.9-3"/></svg>
+                <b>Comidas</b><small>Seguí tu plan de hoy</small>
+              </button>
+              <button type="button" class="habito" data-habito="entreno" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+                <b>Entreno</b><small>Cumplí tu rutina</small>
+              </button>
+            </div>
+          </section>
+
+          <!-- Tip del día: cambia según el día de la semana -->
+          <article class="tip">
+            <span class="tip-day" id="tipDia" aria-hidden="true">HOY</span>
+            <span class="tip-label">Tip del día</span>
+            <p class="tip-text" id="tipText">Constancia antes que motivación.</p>
+          </article>
+
         </div>
 
       </div>
@@ -327,15 +377,60 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
   <script>
-    // Botones del inicio: simulan el click del ítem de menú correspondiente.
-    document.querySelectorAll('[data-goto]').forEach(function (el) {
-      el.addEventListener('click', function () {
-        var item = document.querySelector('.menu-item[data-target="' + el.getAttribute('data-goto') + '"]');
-        if (item) item.click();
+    (function () {
+      // 1) Botones del inicio: simulan el click del ítem de menú correspondiente.
+      document.querySelectorAll('[data-goto]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          var item = document.querySelector('.menu-item[data-target="' + el.getAttribute('data-goto') + '"]');
+          if (item) item.click();
+        });
       });
-    });
+
+      // 2) Tip del día (según el día de la semana).
+      var DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      var TIPS = [
+        'Descansar también es entrenar: el músculo se recupera mientras descansás.',
+        'Arrancá la semana con un objetivo simple: no faltar a ninguna sesión.',
+        'La técnica antes que el peso. Un buen movimiento hoy es progreso mañana.',
+        'Tomá agua a lo largo de todo el día, no solo cuando entrenás.',
+        'Incluí proteína en tus comidas principales para ayudar a tu recuperación.',
+        'Dormir bien es parte del plan: cuidá tus horas de sueño.',
+        'Anotá tus cargas. Lo que se mide, mejora.'
+      ];
+      var hoyIdx = new Date().getDay();
+      var tipDia = document.getElementById('tipDia'), tipText = document.getElementById('tipText');
+      if (tipDia) tipDia.textContent = DIAS[hoyIdx];
+      if (tipText) tipText.textContent = TIPS[hoyIdx];
+
+      // 3) Hábitos de hoy (se guardan en este dispositivo y se reinician cada día).
+      var KEY = 'mh_habitos';
+      function fechaHoy() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+      function leer() {
+        try { var r = JSON.parse(localStorage.getItem(KEY) || '{}'); return r.fecha === fechaHoy() && Array.isArray(r.hechos) ? r.hechos : []; }
+        catch (e) { return []; }
+      }
+      function guardar(hechos) {
+        try { localStorage.setItem(KEY, JSON.stringify({ fecha: fechaHoy(), hechos: hechos })); } catch (e) {}
+      }
+      var hechos = leer();
+      var botones = document.querySelectorAll('.habito');
+      var count = document.getElementById('habitosCount'), bar = document.getElementById('habitosBar');
+      function pintar() {
+        botones.forEach(function (b) { b.setAttribute('aria-pressed', hechos.indexOf(b.getAttribute('data-habito')) !== -1 ? 'true' : 'false'); });
+        if (count) count.textContent = hechos.length + '/' + botones.length;
+        if (bar) bar.style.width = (botones.length ? (hechos.length / botones.length) * 100 : 0) + '%';
+      }
+      botones.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = b.getAttribute('data-habito'), i = hechos.indexOf(k);
+          if (i === -1) hechos.push(k); else hechos.splice(i, 1);
+          guardar(hechos); pintar();
+        });
+      });
+      pintar();
+    })();
   </script>
 </body>
 </html>
