@@ -1,5 +1,6 @@
 // ============================================================
 // MAX HYBRID — versión Firebase (Auth + Firestore, plan gratuito Spark)
+// Pegá acá los datos de tu app web de Firebase (Configuración del proyecto > Tus apps).
 // ============================================================
 const firebaseConfig = {
   apiKey: 'AIzaSyCE1nkjZRa7c5_8sDZ3oEiiSmWfLKFS-1E',
@@ -253,9 +254,10 @@ async function cargarPlanUsuario(userId, email) {
   currentTargetEmail = email;
   const snap = await db.collection('user_plans').doc(userId).get();
   if (!snap.exists) {
+    // Sin plan guardado: se muestra el plan por defecto y NO se escribe nada.
+    // El documento se crea recién cuando el administrador lo edita y guarda.
     currentTraining = structuredClone(planEntrenamientoDefault);
     currentNutrition = structuredClone(planNutricionalDefault);
-    await guardarBaseDatosNube();
   } else {
     const data = snap.data();
     currentTraining = data.training && Object.keys(data.training).length ? data.training : structuredClone(planEntrenamientoDefault);
