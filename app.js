@@ -350,9 +350,12 @@ function inicializarInterfaz() {
   });
   authToggleBtn?.addEventListener('click', () => {
     isRegistering = !isRegistering;
-    authSubmitBtn.textContent = isRegistering ? 'REGISTRARSE' : 'INICIAR SESIÓN';
-    authToggleBtn.textContent = isRegistering ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Regístrate aquí';
+    authSubmitBtn.textContent = isRegistering ? 'Crear cuenta' : 'Iniciar sesión';
+    authToggleBtn.textContent = isRegistering ? '¿Ya tenés cuenta? Iniciá sesión' : '¿No tenés cuenta? Registrate acá';
     authPassword.autocomplete = isRegistering ? 'new-password' : 'current-password';
+    const authTitle = document.getElementById('authTitle'), authSub = document.getElementById('authSub');
+    if (authTitle) authTitle.innerHTML = isRegistering ? 'Creá<br>tu cuenta.' : 'Tu plan.<br>Tu progreso.';
+    if (authSub) authSub.textContent = isRegistering ? 'Registrate para acceder a tu rutina y a tus comidas.' : 'Iniciá sesión para ver tu rutina y tus comidas.';
   });
   authForm?.addEventListener('submit', async e => {
     e.preventDefault();
