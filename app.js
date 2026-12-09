@@ -173,9 +173,15 @@ const ERRORES = {
 function escaparHTML(value = '') {
   return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
+// Marca en qué paso falló una operación, para poder diagnosticar errores desde el celular.
+async function paso(nombre, promesa) {
+  try { return await promesa; }
+  catch (e) { if (e && typeof e === 'object') e.paso = nombre; throw e; }
+}
 function informar(error, fallback = 'Ocurrió un error. Revisá la configuración y volvé a intentar.') {
   console.error(error);
-  alert(ERRORES[error?.code] || error?.message || fallback);
+  const detalle = error?.paso ? `\n\n(Paso que falló: ${error.paso})` : '';
+  alert((ERRORES[error?.code] || error?.message || fallback) + detalle);
 }
 function verificarAdmin() {
   const name = document.getElementById('userDisplayName');
@@ -252,7 +258,7 @@ async function guardarBaseDatosNube() {
 async function cargarPlanUsuario(userId, email) {
   currentTargetUserId = userId;
   currentTargetEmail = email;
-  const snap = await db.collection('user_plans').doc(userId).get();
+  const snap = await paso('leer plan', db.collection('user_plans').doc(userId).get());
   if (!snap.exists) {
     // Sin plan guardado: se muestra el plan por defecto y NO se escribe nada.
     // El documento se crea recién cuando el administrador lo edita y guarda.
@@ -276,12 +282,15 @@ async function refrescarPlanes() {
 async function cargarPerfilYAplicacion(authUser) {
   currentUser = authUser;
   const ref = db.collection('profiles').doc(authUser.uid);
-  let snap = await ref.get();
-  if (!snap.exists) {
-    const email = (authUser.email || '').toLowerCase();
-    await ref.set({ email, display_name: email.split('@')[0], role: 'user', created_at: firebase.firestore.FieldValue.serverTimestamp() });
-    snap = await ref.get();
-  }
+  const email = (authUser.email || '').toLowerCase();
+  // Se crea el perfil solo si no existe (transacción: evita escrituras repetidas si la página carga dos veces).
+  await paso('crear perfil', db.runTransaction(async tx => {
+    const actual = await tx.get(ref);
+    if (!actual.exists) {
+      tx.set(ref, { email, display_name: email.split('@')[0], role: 'user', created_at: firebase.firestore.FieldValue.serverTimestamp() });
+    }
+  }));
+  const snap = await paso('leer perfil', ref.get());
   currentProfile = { id: authUser.uid, ...snap.data() };
   verificarAdmin();
   document.getElementById('auth-screen').style.display = 'none';
@@ -295,7 +304,7 @@ async function cargarListaUsuarios() {
   if (!wrap) return;
   wrap.innerHTML = '<p style="color:#aaa">Cargando usuarios…</p>';
   let snap;
-  try { snap = await db.collection('profiles').orderBy('email').get(); }
+  try { snap = await paso('listar usuarios', db.collection('profiles').orderBy('email').get()); }
   catch (error) { wrap.innerHTML = '<p>No se pudieron cargar los usuarios.</p>'; throw error; }
   const usuarios = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(u => u.role !== 'admin');
   wrap.innerHTML = '';
