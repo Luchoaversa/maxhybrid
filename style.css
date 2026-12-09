@@ -816,3 +816,523 @@ body.is-admin #btnAgregarEjercicio { display: inline-block !important; margin: 8
 @media (prefers-reduced-motion: reduce) {
   .inicio-btn, .inicio-tile { transition: none; }
 }
+
+
+/* ==========================================================
+   INICIO — panel inferior: hábitos de hoy + tip del día
+   (reemplaza a las tarjetas de acceso; las reglas .inicio-tile viejas ya no se usan)
+   ========================================================== */
+.inicio-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.habitos,
+.tip {
+  background: var(--ini-surface);
+  border: 1px solid var(--ini-line);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.panel-title {
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  line-height: 1;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--ini-text);
+}
+
+.habitos-count {
+  color: var(--ini-muted);
+  font-weight: 700;
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.habitos-bar {
+  height: 4px;
+  background: #262626;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.habitos-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ini-text);
+  border-radius: 99px;
+  transition: width .35s ease;
+}
+
+.habitos-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.habito {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 112px;
+  padding: 14px;
+  text-align: left;
+  background: #181818;
+  color: var(--ini-text);
+  border: 1px solid var(--ini-line);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+
+.habito svg {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 8px;
+  fill: none;
+  stroke: var(--ini-text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.habito b { font-size: .98rem; }
+.habito small { color: var(--ini-muted); font-size: .78rem; line-height: 1.3; }
+
+/* Círculo de "hecho" arriba a la derecha */
+.habito::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #4a4a4a;
+  background: transparent center / 13px no-repeat;
+  transition: background-color .2s, border-color .2s;
+}
+
+.habito[aria-pressed="true"] { border-color: #8a8a8a; background: #1e1e1e; }
+
+.habito[aria-pressed="true"]::after {
+  background-color: var(--ini-text);
+  border-color: var(--ini-text);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d0d0d' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+
+.habito:active { background: #202020; }
+
+.habito:focus-visible {
+  outline: 2px solid var(--ini-text);
+  outline-offset: 3px;
+}
+
+/* Tip del día: nombre del día enorme y apenas visible de fondo */
+.tip {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 190px;
+  background:
+    radial-gradient(100% 90% at 100% 0%, #222 0%, transparent 60%),
+    var(--ini-surface);
+}
+
+.tip-day {
+  position: absolute;
+  top: -6px;
+  right: 10px;
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: clamp(3.6rem, 18vw, 6rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px #343434;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tip-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ini-muted);
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.tip-label::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ini-text);
+}
+
+.tip-text {
+  position: relative;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ini-text);
+  max-width: 28ch;
+}
+
+@media (min-width: 720px) {
+  .inicio-panel { grid-template-columns: 1.6fr 1fr; gap: 12px; }
+  .habitos-grid { grid-template-columns: repeat(2, 1fr); }
+  .tip { min-height: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .habito, .habitos-bar span { transition: none; }
+}
+
+
+/* ==========================================================
+   INICIO — tarjetas con foto: nítida a la derecha y difuminada hacia la izquierda
+   Archivos: media/fuerza.jpg y media/nutricio.jpg
+   Ajustes por tarjeta: --foto-pos (qué parte de la foto se ve) y --foto-ancho
+   ========================================================== */
+.inicio-banda {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.foto {
+  --foto-ancho: 68%;
+  --foto-pos: 50% 25%;
+  position: relative;
+  margin: 0;
+  min-height: 230px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--ini-line);
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 90% 0%, #262626 0%, transparent 60%),
+    var(--ini-surface);
+}
+
+/* La foto: clara a la derecha, se difumina hacia la izquierda */
+.foto::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--foto-ancho);
+  background: var(--foto) var(--foto-pos) / cover no-repeat;
+  filter: grayscale(1) contrast(1.05);   /* borrá esta línea para ver la foto a color */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 30%, #000 65%);
+          mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 30%, #000 65%);
+  transition: transform .6s ease;
+}
+
+.foto figcaption {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 54%;
+  padding: 22px 0 22px 20px;
+}
+
+.foto-num {
+  color: var(--ini-muted);
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.foto figcaption strong {
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.2rem, 10vw, 3rem);
+  line-height: .95;
+  text-transform: uppercase;
+  color: var(--ini-text);
+}
+
+.foto figcaption small {
+  color: #bdbdbd;
+  font-size: .85rem;
+  line-height: 1.4;
+}
+
+.foto-fuerza    { --foto: url('media/fuerza.jpg'); }
+.foto-nutricion { --foto: url('media/nutricion.jpg'); }
+
+/* Escritorio: las dos tarjetas una al lado de la otra */
+@media (min-width: 720px) {
+  .inicio-banda { grid-template-columns: 1fr 1fr; }
+  .foto { min-height: 300px; }
+  .foto figcaption { padding-left: 28px; }
+  .foto:hover::before { transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foto::before { transition: none; }
+}
+
+
+/* ==========================================================
+   ACCESO (login / registro) — moderno, oscuro y en blanco y negro
+   La foto es la misma del inicio (hero.jpg). Para usar otra, cambiá --auth-img.
+   ========================================================== */
+#auth-screen {
+  --auth-img: url('media/inicio.jpg');
+  --auth-pos: 50% 15%;
+  --a-surface: #141414;
+  --a-line: #2a2a2a;
+  --a-text: #f2f2f2;
+  --a-muted: #9a9a9a;
+  display: none;                 /* la app lo muestra solo cuando no hay sesión */
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow-y: auto;
+  background: #0d0d0d;
+  color: var(--a-text);
+}
+
+.auth-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 62%;
+  min-height: 380px;
+  background:
+    radial-gradient(120% 80% at 85% 0%, #2a2a2a 0%, transparent 60%);
+}
+
+.auth-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--auth-img) var(--auth-pos) / cover no-repeat;
+  filter: grayscale(1) contrast(1.05) brightness(.9);   /* borrá esta línea para ver la foto a color */
+  -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent 92%);
+          mask-image: linear-gradient(180deg, #000 25%, transparent 92%);
+}
+
+.auth-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(13,13,13,.75) 0%, rgba(13,13,13,.25) 55%, transparent 100%);
+}
+
+.auth-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  padding: 22px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: auto;
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: 2px;
+}
+
+.auth-brand svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--a-text);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.auth-head { margin: 40px 0 22px; }
+
+.auth-title {
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: clamp(3.2rem, 15vw, 4.6rem);
+  line-height: .92;
+  letter-spacing: -.5px;
+  text-transform: uppercase;
+  color: var(--a-text);
+  margin-bottom: 12px;
+}
+
+.auth-sub {
+  color: #c4c4c4;
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 32ch;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-field { position: relative; }
+
+.auth-field > svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #8a8a8a;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.auth-field input {
+  -webkit-appearance: none;
+          appearance: none;
+  width: 100%;
+  height: 54px;
+  padding: 0 52px 0 48px;
+  background: rgba(20,20,20,.88);
+  color: #fff;
+  font-size: 1rem;              /* 16px: evita el zoom automático en iPhone */
+  border: 1px solid var(--a-line);
+  border-radius: 14px;
+  outline: none;
+  transition: border-color .2s, background .2s;
+}
+
+.auth-field input::placeholder { color: #777; }
+
+.auth-field input:focus {
+  border-color: var(--a-text);
+  background: #181818;
+}
+
+.auth-field input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  -webkit-box-shadow: 0 0 0 1000px #181818 inset;
+  caret-color: #fff;
+}
+
+.auth-field button {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: 0;
+  font-size: 1.05rem;
+  cursor: pointer;
+  filter: grayscale(1) opacity(.75);
+}
+
+.auth-submit {
+  height: 54px;
+  margin-top: 6px;
+  background: var(--a-text);
+  color: #0d0d0d;
+  font-size: 1rem;
+  font-weight: 700;
+  border: 1px solid var(--a-text);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, opacity .2s;
+}
+
+.auth-submit:hover { background: #d9d9d9; border-color: #d9d9d9; }
+.auth-submit:disabled { opacity: .6; cursor: default; }
+
+.auth-toggle {
+  background: none;
+  border: 0;
+  padding: 12px;
+  color: var(--a-muted);
+  font-size: .92rem;
+  cursor: pointer;
+  transition: color .2s;
+}
+
+.auth-toggle:hover { color: var(--a-text); }
+
+.auth-submit:focus-visible,
+.auth-toggle:focus-visible,
+.auth-field button:focus-visible {
+  outline: 2px solid var(--a-text);
+  outline-offset: 3px;
+}
+
+/* Escritorio: formulario a la izquierda y foto grande a la derecha */
+@media (min-width: 900px) {
+  #auth-screen { flex-direction: row; align-items: stretch; }
+
+  .auth-photo {
+    width: 62%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .auth-photo::before {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+  }
+
+  .auth-photo::after { background: none; }
+
+  .auth-panel {
+    width: min(540px, 100%);
+    margin-left: 5vw;
+    padding: 40px 0;
+    justify-content: center;
+  }
+
+  .auth-brand { margin-bottom: 0; }
+  .auth-head { margin: 48px 0 26px; }
+  .auth-title { font-size: clamp(3.6rem, 6vw, 5.4rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-field input, .auth-submit, .auth-toggle { transition: none; }
+}
