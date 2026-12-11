@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -171,31 +171,32 @@
         </header>
 
         <div class="days-bar" aria-label="Días de la semana">
-          <button type="button" class="day-btn active" data-day="lun"><span class="dn">LUN</span><span class="dd"></span></button>
-          <button type="button" class="day-btn" data-day="mar"><span class="dn">MAR</span><span class="dd"></span></button>
-          <button type="button" class="day-btn" data-day="mie"><span class="dn">MIÉ</span><span class="dd"></span></button>
-          <button type="button" class="day-btn" data-day="jue"><span class="dn">JUE</span><span class="dd"></span></button>
-          <button type="button" class="day-btn" data-day="vie"><span class="dn">VIE</span><span class="dd"></span></button>
-          <button type="button" class="day-btn" data-day="sab"><span class="dn">SÁB</span><span class="dd"></span></button>
-          <button type="button" class="day-btn" data-day="dom"><span class="dn">DOM</span><span class="dd"></span></button>
+          <button type="button" class="day-btn active" data-day="lun"><span class="dn">LUN</span><span class="dd"></span><span class="dg"></span></button>
+          <button type="button" class="day-btn" data-day="mar"><span class="dn">MAR</span><span class="dd"></span><span class="dg"></span></button>
+          <button type="button" class="day-btn" data-day="mie"><span class="dn">MIÉ</span><span class="dd"></span><span class="dg"></span></button>
+          <button type="button" class="day-btn" data-day="jue"><span class="dn">JUE</span><span class="dd"></span><span class="dg"></span></button>
+          <button type="button" class="day-btn" data-day="vie"><span class="dn">VIE</span><span class="dd"></span><span class="dg"></span></button>
+          <button type="button" class="day-btn" data-day="sab"><span class="dn">SÁB</span><span class="dd"></span><span class="dg"></span></button>
+          <button type="button" class="day-btn" data-day="dom"><span class="dn">DOM</span><span class="dd"></span><span class="dg"></span></button>
         </div>
 
         <article class="dia-card">
           <div class="dia-top">
-            <h2 class="dia-nombre" id="entrenamientoDiaTitulo">Lunes</h2>
+            <div class="dia-titulo"><h2 class="dia-nombre" id="entrenamientoDiaTitulo">Lunes</h2><span class="dia-grupo" id="entrenamientoGrupo" hidden></span></div>
             <span class="dia-count" id="entrenamientoCount">0 ejercicios</span>
           </div>
 
           <div class="dia-enfoque">
             <span class="dia-label">Enfoque</span>
             <p id="entrenamientoEnfoque">Rutina asignada para hoy</p>
+            <div class="admin-edit-tools"><button type="button" class="admin-pencil-btn" id="btnEditarDia">Editar grupo muscular y enfoque</button></div>
           </div>
 
           <div class="ejercicios-lista-container" id="entrenamientoListaEjercicios">
             <!-- Renderizado dinámico vía JS -->
           </div>
 
-          <button type="button" id="btnAgregarEjercicio" class="admin-pencil-btn" style="display:none">＋ Agregar ejercicio</button>
+          <button type="button" id="btnAgregarBloque" class="admin-pencil-btn" style="display:none">＋ Agregar bloque</button>
           <button type="button" class="btn-ver btn-ver-completo">
             <span>Ver semana completa</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -231,21 +232,11 @@
           <h2 class="sec-title sm" id="muscleTitle">Pierna</h2>
         </header>
 
-        <div class="scroll-container">
-          <article class="media-card">
-            <div class="media-top">
-              <b>Ejercicio #1</b>
-              <span class="tag">Técnica</span>
-            </div>
-            <div class="media-container">
-              <div class="media-placeholder">
-                <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-                <span>Reproducir video</span>
-              </div>
-            </div>
-            <p class="media-desc">Descripción genérica de la ejecución correcta, postura y rango de movimiento del ejercicio.</p>
-          </article>
+        <div class="admin-edit-tools">
+          <button type="button" class="admin-pencil-btn" id="btnAgregarVideo">＋ Agregar video</button>
         </div>
+
+        <div class="scroll-container" id="muscleVideosList"></div>
       </div>
 
       <!-- VISTA SEMANAL COMPLETA -->
@@ -322,12 +313,7 @@
             <h3 class="lib-title" id="ideasTitulo">Ideas de comidas</h3>
             <span class="lib-sub">Para variar tu semana</span>
           </div>
-          <div class="lib-grid">
-            <div class="lib-tile add"><span class="lib-plus">+</span><span class="lib-name">Ingresar comida</span></div>
-            <div class="lib-tile add"><span class="lib-plus">+</span><span class="lib-name">Ingresar comida</span></div>
-            <div class="lib-tile add"><span class="lib-plus">+</span><span class="lib-name">Ingresar comida</span></div>
-            <div class="lib-tile add"><span class="lib-plus">+</span><span class="lib-name">Ingresar comida</span></div>
-          </div>
+          <div class="lib-grid" id="ideasGrid"></div>
         </section>
 
       </div>
@@ -345,6 +331,39 @@
 
         <div class="scroll-container" id="nutricionScrollSemanal">
         </div>
+      </div>
+
+      <!-- DETALLE DE UNA IDEA DE COMIDA -->
+      <div class="view-idea hidden">
+        <button type="button" class="btn-volver" id="btnVolverIdea">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          <span>Ideas de comidas</span>
+        </button>
+
+        <article class="comida-card">
+          <div class="comida-media">
+            <img alt="" class="comida-img" id="ideaImg">
+            <span class="comida-dia">Idea</span>
+            <h3 class="comida-title" id="ideaTitulo"></h3>
+          </div>
+
+          <div class="comida-body">
+            <div class="comida-seccion">
+              <h4 class="comida-label">Ingredientes <span class="n" id="ideaCount">0</span></h4>
+              <ul class="comida-lista" id="ideaIngredientes"></ul>
+            </div>
+
+            <div class="comida-seccion comida-prep">
+              <h4 class="comida-label">Preparación</h4>
+              <p class="comida-text" id="ideaPreparacion"></p>
+            </div>
+
+            <div class="admin-edit-tools">
+              <button type="button" class="admin-pencil-btn green" id="btnEditarIdea">Editar idea</button>
+              <button type="button" class="admin-trash-btn" id="btnEliminarIdea">Eliminar</button>
+            </div>
+          </div>
+        </article>
       </div>
 
     </section>
@@ -373,7 +392,7 @@
       <div class="sheet-grip" aria-hidden="true"></div>
       <div class="sheet-head">
         <div>
-          <span class="sheet-eyebrow">Entrenamiento</span>
+          <span class="sheet-eyebrow" id="editModalBloque">Entrenamiento</span>
           <h2 id="editModalTitulo">Editar ejercicio</h2>
         </div>
         <button type="button" id="closeEditModal" class="sheet-close" aria-label="Cerrar">✕</button>
@@ -385,11 +404,57 @@
         <label class="field"><span>Series y repeticiones</span>
           <input type="text" id="editSeries" required>
         </label>
+        <label class="field"><span>Superserie (opcional, agrupa ejercicios seguidos)</span>
+          <input type="text" id="editSuperserie" placeholder="Ej. X4 RONDAS" maxlength="30">
+        </label>
         <label class="field"><span>Descripción / técnica</span>
           <textarea id="editTecnica" rows="3" required></textarea>
         </label>
         <label class="field"><span>Enlace del video (YouTube, Google Drive o .mp4 con https://)</span>
           <input type="url" id="editVideoUrl" placeholder="https://www.youtube.com/watch?v=...">
+        </label>
+        <button type="submit" class="sheet-submit">Guardar cambios</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE EDICIÓN DE BLOQUE -->
+  <div id="editBloqueModal" class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editBloqueTitulo">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-eyebrow">Entrenamiento</span>
+          <h2 id="editBloqueTitulo">Agregar bloque</h2>
+        </div>
+        <button type="button" id="closeEditBloqueModal" class="sheet-close" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="editBloqueForm" class="sheet-form">
+        <label class="field"><span>Nombre del bloque</span>
+          <input type="text" id="editBloqueNombre" required maxlength="60" placeholder="Bloque de fuerza 1">
+        </label>
+        <button type="submit" class="sheet-submit">Guardar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE EDICIÓN DEL DÍA -->
+  <div id="editDiaModal" class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editDiaTitulo">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-eyebrow">Entrenamiento</span>
+          <h2 id="editDiaTitulo">Editar día</h2>
+        </div>
+        <button type="button" id="closeEditDiaModal" class="sheet-close" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="editDiaForm" class="sheet-form">
+        <label class="field"><span>Grupo muscular (se muestra bajo el día)</span>
+          <input type="text" id="editDiaGrupo" maxlength="14" placeholder="Ej. Pierna">
+        </label>
+        <label class="field"><span>Enfoque / detalle</span>
+          <input type="text" id="editDiaEnfoque" maxlength="80" placeholder="Ej. Piernas (Cuádriceps &amp; Glúteos)">
         </label>
         <button type="submit" class="sheet-submit">Guardar cambios</button>
       </form>
@@ -425,10 +490,62 @@
     </div>
   </div>
 
+  <!-- MODAL: IDEA DE COMIDA -->
+  <div id="editIdeaModal" class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editIdeaHeading">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-eyebrow">Ideas de comidas</span>
+          <h2 id="editIdeaHeading">Agregar idea</h2>
+        </div>
+        <button type="button" id="closeEditIdeaModal" class="sheet-close" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="editIdeaForm" class="sheet-form">
+        <label class="field"><span>Nombre del plato</span>
+          <input type="text" id="editIdeaTitulo" required maxlength="60">
+        </label>
+        <label class="field"><span>Ingredientes (uno por línea)</span>
+          <textarea id="editIdeaIngredientes" rows="4" placeholder="200 g de pollo&#10;80 g de arroz"></textarea>
+        </label>
+        <label class="field"><span>Preparación</span>
+          <textarea id="editIdeaPrep" rows="4" required></textarea>
+        </label>
+        <label class="field"><span>Foto del plato</span>
+          <input type="file" id="editIdeaImgFile" accept="image/*">
+        </label>
+        <button type="submit" class="sheet-submit">Guardar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VIDEO DE LA BIBLIOTECA -->
+  <div id="editVideoModal" class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editVideoHeading">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-eyebrow" id="editVideoGrupo">Biblioteca</span>
+          <h2 id="editVideoHeading">Agregar video</h2>
+        </div>
+        <button type="button" id="closeEditVideoModal" class="sheet-close" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="editVideoForm" class="sheet-form">
+        <label class="field"><span>Nombre del ejercicio</span>
+          <input type="text" id="editVideoNombre" required maxlength="60" placeholder="Ej. Sentadilla búlgara">
+        </label>
+        <label class="field"><span>Enlace del video (YouTube, Google Drive o .mp4 con https://)</span>
+          <input type="url" id="editVideoLink" required placeholder="https://www.youtube.com/watch?v=...">
+        </label>
+        <button type="submit" class="sheet-submit">Guardar</button>
+      </form>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=6"></script>
   <script>
     (function () {
       // 1) Botones del inicio: simulan el click del ítem de menú correspondiente.
