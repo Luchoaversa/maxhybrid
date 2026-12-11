@@ -21,6 +21,7 @@ const planEntrenamientoDefault = {
   lun: {
     dia: "[ LUN ]",
     enfoque: "Enfoque: Piernas (Cuádriceps & Glúteos)",
+    grupo: "Pierna",
     ejercicios: [
       { nombre: "1. Sentadilla Pesada con Barra", series: "4x8", videoUrl: "", ejecucion: "Mantener espalda recta, bajar rompiendo el paralelo a 90° e impulsar con los talones." },
       { nombre: "2. Prensa 45°", series: "4x10", videoUrl: "", ejecucion: "Pies a la anchura de hombros, bajar de forma controlada sin despegar la cadera." },
@@ -32,6 +33,7 @@ const planEntrenamientoDefault = {
   mar: {
     dia: "[ MAR ]",
     enfoque: "Enfoque: Pecho & Tríceps",
+    grupo: "Pecho",
     ejercicios: [
       { nombre: "1. Press Plano con Barra", series: "4x8", videoUrl: "", ejecucion: "Bajar la barra al esternón con retracción escapular." },
       { nombre: "2. Press Inclinado con Mancuernas", series: "4x10", videoUrl: "", ejecucion: "Banco a 30°, apertura controlada alineando codos." },
@@ -43,6 +45,7 @@ const planEntrenamientoDefault = {
   mie: {
     dia: "[ MIÉ ]",
     enfoque: "Enfoque: Descanso Activo / Cardio",
+    grupo: "Cardio",
     ejercicios: [
       { nombre: "1. Caminata Inclinada en Cinta", series: "30 min", videoUrl: "", ejecucion: "Inclinación 8-10, ritmo constante sin sostenerse." }
     ]
@@ -50,6 +53,7 @@ const planEntrenamientoDefault = {
   jue: {
     dia: "[ JUE ]",
     enfoque: "Enfoque: Espalda & Bíceps",
+    grupo: "Espalda",
     ejercicios: [
       { nombre: "1. Jalón al Pecho", series: "4x8", videoUrl: "", ejecucion: "Traccionar la barra hacia el pecho enfocando los codos." },
       { nombre: "2. Remo con Barra", series: "4x10", videoUrl: "", ejecucion: "Torso a 45°, halar la barra hacia el ombligo." },
@@ -61,6 +65,7 @@ const planEntrenamientoDefault = {
   vie: {
     dia: "[ VIE ]",
     enfoque: "Enfoque: Hombros & Abdomen",
+    grupo: "Hombros",
     ejercicios: [
       { nombre: "1. Press Militar Mancuernas", series: "4x8", videoUrl: "", ejecucion: "Empujar verticalmente sin arquear en exceso la espalda." },
       { nombre: "2. Vuelos Laterales", series: "4x12", videoUrl: "", ejecucion: "Elevar brazos levemente alineados a los hombros." },
@@ -72,6 +77,7 @@ const planEntrenamientoDefault = {
   sab: {
     dia: "[ SÁB ]",
     enfoque: "Enfoque: Isquios & Glúteos",
+    grupo: "Glúteos",
     ejercicios: [
       { nombre: "1. Hip Thrust", series: "4x8", videoUrl: "", ejecucion: "Empujar con la cadera contrayendo glúteos arriba." },
       { nombre: "2. Peso Muerto Rumano", series: "4x10", videoUrl: "", ejecucion: "Llevar la cadera hacia atrás sintiendo el estiramiento en isquios." },
@@ -83,11 +89,35 @@ const planEntrenamientoDefault = {
   dom: {
     dia: "[ DOM ]",
     enfoque: "Enfoque: Descanso Total",
+    grupo: "Descanso",
     ejercicios: [
       { nombre: "Descanso y Recuperación", series: "-", videoUrl: "", ejecucion: "Día libre para favorecer la regeneración muscular." }
     ]
   }
 };
+
+// El plan por defecto también se arma por bloques (los días con 4+ ejercicios se dividen en dos).
+Object.values(planEntrenamientoDefault).forEach(d => {
+  const l = d.ejercicios; delete d.ejercicios;
+  d.bloques = l.length >= 4
+    ? [{ titulo: 'Bloque de fuerza 1', ejercicios: l.slice(0, 3) }, { titulo: 'Bloque de fuerza 2', ejercicios: l.slice(3) }]
+    : [{ titulo: 'Bloque de fuerza 1', ejercicios: l }];
+});
+
+// Planes guardados antes de esta versión: ejercicios sueltos -> un bloque. Además asegura el grupo muscular.
+function normalizarEntrenamiento(plan) {
+  DIAS.forEach(k => {
+    const d = plan[k]; if (!d) return;
+    if (!Array.isArray(d.bloques)) {
+      d.bloques = [{ titulo: 'Bloque de fuerza 1', ejercicios: Array.isArray(d.ejercicios) ? d.ejercicios : [] }];
+    }
+    delete d.ejercicios;
+    d.bloques.forEach(b => { if (!Array.isArray(b.ejercicios)) b.ejercicios = []; });
+    if (d.grupo === undefined) d.grupo = planEntrenamientoDefault[k]?.grupo || '';
+  });
+  return plan;
+}
+const totalEjercicios = d => (d?.bloques || []).reduce((n, b) => n + b.ejercicios.length, 0);
 
 const planNutricionalDefault = {
   lun: {
@@ -154,6 +184,9 @@ let currentDayEntrenamiento = 'lun';
 let currentDayNutricion = 'lun';
 let editingDiaKey = null;
 let editingIndex = null;
+let editingBloque = null;
+const bloquesAbiertos = new Set();
+const diasIniciados = new Set();
 let isRegistering = false;
 const cacheImagenes = new Map();
 
@@ -180,6 +213,8 @@ const limpiarEnfoque = (t = '') => String(t).replace(/^\s*enfoque:\s*/i, '').tri
 const limpiarNombre = (t = '') => String(t).replace(/^\s*\d+\s*[.)]\s+/, '').trim();          // "1. Sentadilla" -> "Sentadilla"
 const formatearSeries = (t = '') => String(t).trim().replace(/(\d)\s*[xX]\s*(\d)/g, '$1×$2'); // "4x8" -> "4×8"
 const numero = n => String(n).padStart(2, '0');
+const ICONO_MAS = '<svg class="bloque-mas" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const ICONO_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
 const ICONO_CHEVRON = '<svg class="ejercicio-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 // Marca en qué paso falló una operación, para poder diagnosticar errores desde el celular.
 async function paso(nombre, promesa) {
@@ -205,14 +240,14 @@ function verificarAdmin() {
 }
 
 /* ---------- VIDEOS (por enlace) ---------- */
-function videoEmbedHTML(url) {
+function videoEmbedHTML(url, autoplay = false) {
   url = (url || '').trim();
   if (!/^https:\/\//i.test(url)) return '';
   const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
-  if (yt) return `<div class="video-box"><iframe src="https://www.youtube.com/embed/${yt[1]}" title="Video del ejercicio" allowfullscreen loading="lazy" style="width:100%;height:100%;border:0"></iframe></div>`;
+  if (yt) return `<div class="video-box"><iframe src="https://www.youtube.com/embed/${yt[1]}${autoplay ? '?autoplay=1' : ''}" title="Video del ejercicio" allow="autoplay; fullscreen" allowfullscreen loading="lazy" style="width:100%;height:100%;border:0"></iframe></div>`;
   const dr = url.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
   if (dr) return `<div class="video-box"><iframe src="https://drive.google.com/file/d/${dr[1]}/preview" title="Video del ejercicio" allowfullscreen loading="lazy" style="width:100%;height:100%;border:0"></iframe></div>`;
-  return `<div class="video-box"><video src="${escaparHTML(url)}" controls preload="metadata"></video></div>`;
+  return `<div class="video-box"><video src="${escaparHTML(url)}" controls ${autoplay ? 'autoplay playsinline' : 'preload="metadata"'}></video></div>`;
 }
 
 /* ---------- FOTOS (se achican y se guardan en Firestore) ---------- */
@@ -277,11 +312,14 @@ async function cargarPlanUsuario(userId, email) {
     currentTraining = data.training && Object.keys(data.training).length ? data.training : structuredClone(planEntrenamientoDefault);
     currentNutrition = data.nutrition && Object.keys(data.nutrition).length ? data.nutrition : structuredClone(planNutricionalDefault);
   }
+  normalizarEntrenamiento(currentTraining);
+  bloquesAbiertos.clear(); diasIniciados.clear();
   const adminTarget = document.getElementById('adminTargetLabel');
   if (adminTarget) adminTarget.textContent = currentProfile?.role === 'admin' ? `Editando el plan de: ${email}` : '';
   await refrescarPlanes();
 }
 async function refrescarPlanes() {
+  window.cargarTiraDiasEntrenamiento?.();
   await window.cargarDiaEntrenamiento(currentDayEntrenamiento);
   window.cargarResumenSemanalEntrenamiento();
   await window.cargarDiaNutricion(currentDayNutricion);
@@ -306,6 +344,7 @@ async function cargarPerfilYAplicacion(authUser) {
   document.getElementById('sec-inicio')?.classList.add('active');
   if (currentProfile.role === 'admin') await cargarListaUsuarios();
   await cargarPlanUsuario(authUser.uid, authUser.email);
+  await cargarContenidoGeneral();
 }
 async function cargarListaUsuarios() {
   const wrap = document.getElementById('adminUsersList');
@@ -394,8 +433,8 @@ function inicializarInterfaz() {
       const target = document.getElementById(targetId);
       if (target) {
         target.classList.add('active');
-        const single = target.querySelector('.view-single'), full = target.querySelector('.view-full'), muscle = target.querySelector('.view-muscle-videos');
-        if (single) single.classList.remove('hidden'); if (full) full.classList.add('hidden'); if (muscle) muscle.classList.add('hidden');
+        const single = target.querySelector('.view-single'), full = target.querySelector('.view-full'), muscle = target.querySelector('.view-muscle-videos'), idea = target.querySelector('.view-idea');
+        if (single) single.classList.remove('hidden'); if (full) full.classList.add('hidden'); if (muscle) muscle.classList.add('hidden'); if (idea) idea.classList.add('hidden');
       }
       cerrarMenu();
     });
@@ -412,22 +451,90 @@ function inicializarInterfaz() {
   const muscleTitle = document.getElementById('muscleTitle');
   document.querySelectorAll('#sec-entrenamiento [data-muscle]').forEach(card => card.addEventListener('click', () => {
     const muscle = card.getAttribute('data-muscle');
-    if (muscle && muscleTitle && muscleView && singleViewTraining) { muscleTitle.textContent = muscle; singleViewTraining.classList.add('hidden'); muscleView.classList.remove('hidden'); }
+    if (muscle && muscleTitle && muscleView && singleViewTraining) { muscleTitle.textContent = muscle; singleViewTraining.classList.add('hidden'); muscleView.classList.remove('hidden'); window.renderVideosMusculo?.(muscle); window.scrollTo(0, 0); }
   }));
   document.getElementById('btnVolverMusculo')?.addEventListener('click', () => { muscleView?.classList.add('hidden'); singleViewTraining?.classList.remove('hidden'); });
 
-  /* --- Edición de ejercicios --- */
+  /* --- Edición de entrenamiento: día, bloques y ejercicios --- */
   const editModal = document.getElementById('editModal');
-  document.getElementById('closeEditModal')?.addEventListener('click', () => editModal.classList.remove('active-modal'));
-  editModal?.addEventListener('click', e => { if (e.target === editModal) editModal.classList.remove('active-modal'); });
-  window.editarEjercicio = (diaKey, index) => {
+  const editBloqueModal = document.getElementById('editBloqueModal');
+  const editDiaModal = document.getElementById('editDiaModal');
+  [['closeEditModal', editModal], ['closeEditBloqueModal', editBloqueModal], ['closeEditDiaModal', editDiaModal]].forEach(([id, modal]) => {
+    document.getElementById(id)?.addEventListener('click', () => modal.classList.remove('active-modal'));
+    modal?.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active-modal'); });
+  });
+  const guardarYRefrescar = async diaKey => {
+    await guardarBaseDatosNube();
+    await window.cargarDiaEntrenamiento(diaKey);
+    window.cargarResumenSemanalEntrenamiento();
+    window.cargarTiraDiasEntrenamiento();
+  };
+
+  // Día: grupo muscular + enfoque
+  document.getElementById('btnEditarDia')?.addEventListener('click', () => {
     try {
-      exigirAdmin(); editingDiaKey = diaKey; editingIndex = index;
-      const ej = currentTraining[diaKey].ejercicios[index];
-      document.getElementById('editNombre').value = ej.nombre;
+      exigirAdmin(); const d = currentTraining[currentDayEntrenamiento];
+      document.getElementById('editDiaTitulo').textContent = `Editar ${NOMBRES_DIA[currentDayEntrenamiento]}`;
+      document.getElementById('editDiaGrupo').value = d.grupo || '';
+      document.getElementById('editDiaEnfoque').value = limpiarEnfoque(d.enfoque);
+      editDiaModal.classList.add('active-modal');
+    } catch (e) { informar(e); }
+  });
+  document.getElementById('editDiaForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      exigirAdmin(); const d = currentTraining[currentDayEntrenamiento];
+      d.grupo = document.getElementById('editDiaGrupo').value.trim();
+      d.enfoque = document.getElementById('editDiaEnfoque').value.trim();
+      await guardarYRefrescar(currentDayEntrenamiento);
+      editDiaModal.classList.remove('active-modal');
+    } catch (err) { informar(err); }
+  });
+
+  // Bloques (índice -1 = bloque nuevo)
+  window.editarBloque = (diaKey, bi) => {
+    try {
+      exigirAdmin(); editingDiaKey = diaKey; editingBloque = bi;
+      document.getElementById('editBloqueTitulo').textContent = bi === -1 ? 'Agregar bloque' : 'Renombrar bloque';
+      document.getElementById('editBloqueNombre').value = bi === -1 ? `Bloque de fuerza ${currentTraining[diaKey].bloques.length + 1}` : currentTraining[diaKey].bloques[bi].titulo;
+      editBloqueModal.classList.add('active-modal');
+    } catch (e) { informar(e); }
+  };
+  document.getElementById('editBloqueForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      exigirAdmin(); const d = currentTraining[editingDiaKey];
+      const titulo = document.getElementById('editBloqueNombre').value.trim();
+      if (editingBloque === -1) { d.bloques.push({ titulo, ejercicios: [] }); bloquesAbiertos.add(`${editingDiaKey}:${d.bloques.length - 1}`); }
+      else d.bloques[editingBloque].titulo = titulo;
+      await guardarYRefrescar(editingDiaKey);
+      editBloqueModal.classList.remove('active-modal');
+    } catch (err) { informar(err); }
+  });
+  window.eliminarBloque = async (diaKey, bi) => {
+    try {
+      exigirAdmin(); const b = currentTraining[diaKey].bloques[bi];
+      const extra = b.ejercicios.length ? ` Se eliminarán también sus ${b.ejercicios.length} ejercicio(s).` : '';
+      if (!confirm(`¿Eliminar "${b.titulo}"?${extra}`)) return;
+      currentTraining[diaKey].bloques.splice(bi, 1);
+      [...bloquesAbiertos].filter(k => k.startsWith(diaKey + ':')).forEach(k => bloquesAbiertos.delete(k));
+      await guardarYRefrescar(diaKey);
+    } catch (err) { informar(err); }
+  };
+  document.getElementById('btnAgregarBloque')?.addEventListener('click', () => window.editarBloque(currentDayEntrenamiento, -1));
+
+  // Ejercicios (índice -1 = ejercicio nuevo dentro del bloque)
+  window.editarEjercicio = (diaKey, bi, index) => {
+    try {
+      exigirAdmin(); editingDiaKey = diaKey; editingBloque = bi; editingIndex = index;
+      const ej = index === -1 ? { nombre: '', series: '', ejecucion: '', videoUrl: '', superserie: '' } : currentTraining[diaKey].bloques[bi].ejercicios[index];
+      document.getElementById('editModalTitulo').textContent = index === -1 ? 'Agregar ejercicio' : 'Editar ejercicio';
+      document.getElementById('editModalBloque').textContent = currentTraining[diaKey].bloques[bi].titulo;
+      document.getElementById('editNombre').value = limpiarNombre(ej.nombre);
       document.getElementById('editSeries').value = ej.series;
       document.getElementById('editTecnica').value = ej.ejecucion;
       document.getElementById('editVideoUrl').value = ej.videoUrl || '';
+      document.getElementById('editSuperserie').value = ej.superserie || '';
       editModal.classList.add('active-modal');
     } catch (e) { informar(e); }
   };
@@ -435,36 +542,34 @@ function inicializarInterfaz() {
     e.preventDefault();
     try {
       exigirAdmin();
-      const ej = currentTraining[editingDiaKey].ejercicios[editingIndex];
+      const lista = currentTraining[editingDiaKey].bloques[editingBloque].ejercicios;
       const videoUrl = document.getElementById('editVideoUrl').value.trim();
       if (videoUrl && !/^https:\/\//i.test(videoUrl)) throw new Error('El enlace del video debe empezar con https://');
-      ej.nombre = document.getElementById('editNombre').value.trim();
-      ej.series = document.getElementById('editSeries').value.trim();
-      ej.ejecucion = document.getElementById('editTecnica').value.trim();
-      ej.videoUrl = videoUrl;
-      await guardarBaseDatosNube();
-      await window.cargarDiaEntrenamiento(editingDiaKey);
-      window.cargarResumenSemanalEntrenamiento();
+      const datos = {
+        nombre: document.getElementById('editNombre').value.trim(),
+        series: document.getElementById('editSeries').value.trim(),
+        ejecucion: document.getElementById('editTecnica').value.trim(),
+        videoUrl,
+        superserie: document.getElementById('editSuperserie').value.trim()
+      };
+      if (editingIndex === -1) {
+        // Si pertenece a una superserie existente, se coloca junto a ella.
+        let pos = lista.length;
+        if (datos.superserie) { const ult = lista.map(x => x.superserie || '').lastIndexOf(datos.superserie); if (ult !== -1) pos = ult + 1; }
+        lista.splice(pos, 0, datos);
+      } else Object.assign(lista[editingIndex], datos);
+      bloquesAbiertos.add(`${editingDiaKey}:${editingBloque}`);
+      await guardarYRefrescar(editingDiaKey);
       editModal.classList.remove('active-modal');
     } catch (err) { informar(err); }
   });
-  window.eliminarEjercicio = async (diaKey, index) => {
+  window.eliminarEjercicio = async (diaKey, bi, index) => {
     try {
       exigirAdmin(); if (!confirm('¿Seguro que deseas eliminar este ejercicio?')) return;
-      currentTraining[diaKey].ejercicios.splice(index, 1);
-      await guardarBaseDatosNube(); await window.cargarDiaEntrenamiento(diaKey); window.cargarResumenSemanalEntrenamiento();
+      currentTraining[diaKey].bloques[bi].ejercicios.splice(index, 1);
+      await guardarYRefrescar(diaKey);
     } catch (err) { informar(err); }
   };
-  document.getElementById('btnAgregarEjercicio')?.addEventListener('click', async () => {
-    try {
-      exigirAdmin();
-      const nombre = prompt('Nombre del ejercicio:'); if (!nombre?.trim()) return;
-      const series = prompt('Series/repeticiones (ej. 3x12):', '3x12') || '3x12';
-      const ejecucion = prompt('Técnica / ejecución:') || '';
-      currentTraining[currentDayEntrenamiento].ejercicios.push({ nombre: nombre.trim(), series: series.trim(), ejecucion: ejecucion.trim(), videoUrl: '' });
-      await guardarBaseDatosNube(); await window.cargarDiaEntrenamiento(currentDayEntrenamiento); window.cargarResumenSemanalEntrenamiento();
-    } catch (err) { informar(err); }
-  });
 
   /* --- Edición de nutrición --- */
   const editNutriModal = document.getElementById('editNutriModal');
@@ -497,30 +602,74 @@ function inicializarInterfaz() {
   /* --- Entrenamiento: render --- */
   const trainingButtons = document.querySelectorAll('#sec-entrenamiento .days-bar .day-btn');
   const elEntrenDia = document.getElementById('entrenamientoDiaTitulo'), elEntrenEnfoque = document.getElementById('entrenamientoEnfoque'), elEntrenLista = document.getElementById('entrenamientoListaEjercicios'), elEntrenScrollSemanal = document.getElementById('entrenamientoScrollSemanal');
+  const miniaturaHTML = url => {
+    const yt = (url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+    return yt ? `<img src="https://i.ytimg.com/vi/${yt[1]}/mqdefault.jpg" alt="" loading="lazy">` : ICONO_PLAY;
+  };
+  const crearEjercicio = (diaKey, bi, idx, ej) => {
+    const div = document.createElement('div'); div.className = 'ejercicio-item';
+    const videoHTML = videoEmbedHTML(ej.videoUrl) || '<div class="video-vacio">Sin video cargado.</div>';
+    const series = formatearSeries(ej.series);
+    const meta = series && series !== '-' ? `<span class="ejercicio-meta">${escaparHTML(series)}</span>` : '';
+    div.innerHTML = `<div class="ejercicio-header" role="button" tabindex="0" aria-expanded="false"><span class="ejercicio-thumb">${miniaturaHTML(ej.videoUrl)}</span><span class="ejercicio-info"><span class="ejercicio-nombre">${escaparHTML(limpiarNombre(ej.nombre))}</span>${meta}</span>${ICONO_CHEVRON}</div><div class="ejercicio-body"><div class="ejercicio-body-inner">${videoHTML}<p class="ejercicio-ejecucion"><span class="ejercicio-tag">Técnica</span>${escaparHTML(ej.ejecucion)}</p><div class="admin-edit-tools"><button type="button" class="admin-pencil-btn" data-edit>Editar ejercicio / video</button><button type="button" class="admin-trash-btn" data-delete>Eliminar</button></div></div></div>`;
+    const header = div.querySelector('.ejercicio-header');
+    const alternar = () => {
+      const active = div.classList.contains('active');
+      elEntrenLista.querySelectorAll('.ejercicio-item.active').forEach(item => { item.classList.remove('active'); item.querySelector('.ejercicio-header')?.setAttribute('aria-expanded', 'false'); });
+      if (!active) { div.classList.add('active'); header.setAttribute('aria-expanded', 'true'); }
+    };
+    header.addEventListener('click', alternar);
+    header.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); } });
+    div.querySelector('[data-edit]')?.addEventListener('click', () => window.editarEjercicio(diaKey, bi, idx));
+    div.querySelector('[data-delete]')?.addEventListener('click', () => window.eliminarEjercicio(diaKey, bi, idx));
+    return div;
+  };
+  window.cargarTiraDiasEntrenamiento = () => {
+    trainingButtons.forEach(btn => {
+      const dg = btn.querySelector('.dg'); if (!dg) return;
+      const g = (currentTraining?.[btn.getAttribute('data-day')]?.grupo || '').trim();
+      dg.textContent = g; dg.title = g;
+    });
+  };
   window.cargarDiaEntrenamiento = async diaKey => {
     currentDayEntrenamiento = diaKey; const data = currentTraining?.[diaKey]; if (!data || !elEntrenLista) return;
+    if (!diasIniciados.has(diaKey)) { diasIniciados.add(diaKey); bloquesAbiertos.add(`${diaKey}:0`); } // el primer bloque arranca abierto
     if (elEntrenDia) elEntrenDia.textContent = NOMBRES_DIA[diaKey] || limpiarDia(data.dia);
-    if (elEntrenEnfoque) elEntrenEnfoque.textContent = limpiarEnfoque(data.enfoque);
+    const elGrupo = document.getElementById('entrenamientoGrupo');
+    if (elGrupo) { const g = (data.grupo || '').trim(); elGrupo.textContent = g; elGrupo.hidden = !g; }
+    if (elEntrenEnfoque) elEntrenEnfoque.textContent = limpiarEnfoque(data.enfoque) || '—';
     const elCount = document.getElementById('entrenamientoCount');
-    if (elCount) { const n = data.ejercicios.length; elCount.textContent = `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}`; }
+    if (elCount) { const n = totalEjercicios(data); elCount.textContent = `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}`; }
     elEntrenLista.innerHTML = '';
-    data.ejercicios.forEach((ej, idx) => {
-      const div = document.createElement('div'); div.className = 'ejercicio-item';
-      const videoHTML = videoEmbedHTML(ej.videoUrl) || '<div class="video-vacio">Sin video cargado.</div>';
-      const series = formatearSeries(ej.series);
-      const chip = series && series !== '-' ? `<span class="ejercicio-series">${escaparHTML(series)}</span>` : '';
-      div.innerHTML = `<div class="ejercicio-header" role="button" tabindex="0" aria-expanded="false"><span class="ejercicio-num">${numero(idx + 1)}</span><span class="ejercicio-nombre">${escaparHTML(limpiarNombre(ej.nombre))}</span>${chip}${ICONO_CHEVRON}</div><div class="ejercicio-body"><div class="ejercicio-body-inner">${videoHTML}<p class="ejercicio-ejecucion"><span class="ejercicio-tag">Técnica</span>${escaparHTML(ej.ejecucion)}</p><div class="admin-edit-tools"><button type="button" class="admin-pencil-btn" data-edit="${idx}">Editar ejercicio / video</button><button type="button" class="admin-trash-btn" data-delete="${idx}">Eliminar</button></div></div></div>`;
-      const header = div.querySelector('.ejercicio-header');
-      const alternar = () => {
-        const active = div.classList.contains('active');
-        elEntrenLista.querySelectorAll('.ejercicio-item.active').forEach(item => { item.classList.remove('active'); item.querySelector('.ejercicio-header')?.setAttribute('aria-expanded', 'false'); });
-        if (!active) { div.classList.add('active'); header.setAttribute('aria-expanded', 'true'); }
-      };
-      header.addEventListener('click', alternar);
-      header.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); } });
-      div.querySelector('[data-edit]')?.addEventListener('click', () => window.editarEjercicio(diaKey, idx));
-      div.querySelector('[data-delete]')?.addEventListener('click', () => window.eliminarEjercicio(diaKey, idx));
-      elEntrenLista.appendChild(div);
+    data.bloques.forEach((bloque, bi) => {
+      const key = `${diaKey}:${bi}`;
+      const sec = document.createElement('section'); sec.className = 'bloque' + (bloquesAbiertos.has(key) ? ' abierto' : '');
+      sec.innerHTML = `<button type="button" class="bloque-header" aria-expanded="${bloquesAbiertos.has(key)}"><span class="bloque-titulo">${escaparHTML(bloque.titulo)}</span><span class="bloque-n">${bloque.ejercicios.length}</span>${ICONO_MAS}</button><div class="bloque-body"><div class="bloque-body-inner"><div class="bloque-lista"></div><div class="admin-edit-tools"><button type="button" class="admin-pencil-btn" data-add>＋ Agregar ejercicio</button><button type="button" class="admin-trash-btn" data-rename>Renombrar</button><button type="button" class="admin-trash-btn" data-del-bloque>Eliminar bloque</button></div></div></div>`;
+      const lista = sec.querySelector('.bloque-lista');
+      if (!bloque.ejercicios.length) lista.innerHTML = '<p class="bloque-vacio">Todavía no hay ejercicios en este bloque.</p>';
+      let ultima = null, cont = lista;
+      bloque.ejercicios.forEach((ej, idx) => {
+        const sup = (ej.superserie || '').trim();
+        if (sup !== ultima) {
+          ultima = sup;
+          if (sup) {
+            const g = document.createElement('div'); g.className = 'superserie';
+            g.innerHTML = `<div class="superserie-label">Superserie · ${escaparHTML(sup)}</div><div class="superserie-items"></div>`;
+            lista.appendChild(g); cont = g.querySelector('.superserie-items');
+          } else cont = lista;
+        }
+        cont.appendChild(crearEjercicio(diaKey, bi, idx, ej));
+      });
+      const header = sec.querySelector('.bloque-header');
+      header.addEventListener('click', () => {
+        const abierto = sec.classList.toggle('abierto');
+        header.setAttribute('aria-expanded', abierto);
+        if (abierto) bloquesAbiertos.add(key); else bloquesAbiertos.delete(key);
+      });
+      sec.querySelector('[data-add]')?.addEventListener('click', () => window.editarEjercicio(diaKey, bi, -1));
+      sec.querySelector('[data-rename]')?.addEventListener('click', () => window.editarBloque(diaKey, bi));
+      sec.querySelector('[data-del-bloque]')?.addEventListener('click', () => window.eliminarBloque(diaKey, bi));
+      elEntrenLista.appendChild(sec);
     });
   };
   window.cargarResumenSemanalEntrenamiento = () => {
@@ -528,10 +677,12 @@ function inicializarInterfaz() {
     DIAS.filter(k => currentTraining[k]).forEach(k => {
       const d = currentTraining[k];
       const card = document.createElement('article'); card.className = 'semana-card';
-      const items = d.ejercicios.length
-        ? d.ejercicios.map((e, i) => { const s = formatearSeries(e.series); return `<li class="resumen-ejercicio-item"><span class="resumen-num">${numero(i + 1)}</span><span class="resumen-nombre">${escaparHTML(limpiarNombre(e.nombre))}</span>${s && s !== '-' ? `<span class="resumen-series">${escaparHTML(s)}</span>` : ''}</li>`; }).join('')
-        : '<li class="resumen-vacio">Sin ejercicios</li>';
-      card.innerHTML = `<header class="semana-head"><span class="semana-dia">${escaparHTML(NOMBRES_DIA[k] || limpiarDia(d.dia))}</span><span class="semana-enfoque">${escaparHTML(limpiarEnfoque(d.enfoque))}</span></header><ol class="resumen-lista">${items}</ol>`;
+      const bloques = d.bloques.filter(b => b.ejercicios.length).map(b => {
+        const items = b.ejercicios.map(e => { const s = formatearSeries(e.series); return `<li class="resumen-ejercicio-item"><span class="resumen-nombre">${escaparHTML(limpiarNombre(e.nombre))}</span>${s && s !== '-' ? `<span class="resumen-series">${escaparHTML(s)}</span>` : ''}</li>`; }).join('');
+        return `<div class="resumen-bloque"><span class="resumen-bloque-titulo">${escaparHTML(b.titulo)}</span><ol class="resumen-lista">${items}</ol></div>`;
+      }).join('') || '<p class="resumen-vacio">Sin ejercicios</p>';
+      const sub = [(d.grupo || '').trim(), limpiarEnfoque(d.enfoque)].filter(Boolean).join(' · ');
+      card.innerHTML = `<header class="semana-head"><span class="semana-dia">${escaparHTML(NOMBRES_DIA[k] || limpiarDia(d.dia))}</span><span class="semana-enfoque">${escaparHTML(sub)}</span></header>${bloques}`;
       elEntrenScrollSemanal.appendChild(card);
     });
   };
@@ -564,6 +715,252 @@ function inicializarInterfaz() {
 
   document.getElementById('adminRefreshUsers')?.addEventListener('click', () => cargarListaUsuarios().catch(informar));
   document.getElementById('adminSavePlan')?.addEventListener('click', async () => { try { exigirAdmin(); await guardarBaseDatosNube(); alert(`Plan guardado para ${currentTargetEmail}.`); } catch (err) { informar(err); } });
+
+  inicializarContenidoGeneral();
+}
+
+/* ============================================================
+   CONTENIDO GENERAL (igual para todos los usuarios)
+   - Ideas de comidas (tarjetas con foto, ingredientes y preparación)
+   - Biblioteca de videos por grupo muscular
+   Solo el administrador puede crear, editar o eliminar.
+   Firestore: colección "contenido" (docs "ideas" y "videos") y "contenido_fotos".
+   ============================================================ */
+let contenidoIdeas = [];
+let contenidoVideos = {};
+let musculoActual = '';
+let ideaActualId = null;
+let editingIdeaId = null;
+let editingVideoId = null;
+const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+async function cargarContenidoGeneral() {
+  try {
+    const [ideas, videos] = await Promise.all([
+      db.collection('contenido').doc('ideas').get(),
+      db.collection('contenido').doc('videos').get()
+    ]);
+    contenidoIdeas = ideas.exists && Array.isArray(ideas.data().items) ? ideas.data().items : [];
+    const porGrupo = videos.exists ? videos.data().porGrupo : null;
+    contenidoVideos = porGrupo && typeof porGrupo === 'object' ? porGrupo : {};
+  } catch (error) {
+    console.warn('No se pudo cargar el contenido general', error);
+    contenidoIdeas = []; contenidoVideos = {};
+    if (currentProfile?.role === 'admin') informar(error, 'No se pudieron cargar las ideas y los videos.');
+  }
+  window.renderIdeas?.();
+  if (musculoActual) window.renderVideosMusculo?.(musculoActual);
+}
+const guardarIdeas = () => db.collection('contenido').doc('ideas').set({ items: contenidoIdeas, updated_at: firebase.firestore.FieldValue.serverTimestamp() });
+const guardarVideos = () => db.collection('contenido').doc('videos').set({ porGrupo: contenidoVideos, updated_at: firebase.firestore.FieldValue.serverTimestamp() });
+
+async function guardarFotoGeneral(file) {
+  const dataUrl = await redimensionarImagen(file);
+  if (dataUrl.length > 900000) throw new Error('La imagen es demasiado pesada. Probá con otra más chica.');
+  const key = `foto_${Date.now()}`;
+  await db.collection('contenido_fotos').doc(key).set({ dataUrl, created_at: firebase.firestore.FieldValue.serverTimestamp() });
+  cacheImagenes.set(`general/${key}`, dataUrl);
+  return key;
+}
+async function obtenerFotoGeneral(key) {
+  if (!key) return '';
+  const cacheKey = `general/${key}`;
+  if (cacheImagenes.has(cacheKey)) return cacheImagenes.get(cacheKey);
+  try {
+    const snap = await db.collection('contenido_fotos').doc(key).get();
+    const dataUrl = snap.exists ? snap.data().dataUrl : '';
+    const ok = typeof dataUrl === 'string' && dataUrl.startsWith('data:image/') ? dataUrl : '';
+    cacheImagenes.set(cacheKey, ok);
+    return ok;
+  } catch (err) { console.warn('No se pudo cargar la foto', err); return ''; }
+}
+function borrarFotoGeneral(key) {
+  if (!key) return;
+  cacheImagenes.delete(`general/${key}`);
+  db.collection('contenido_fotos').doc(key).delete().catch(err => console.warn('No se pudo borrar la foto', err));
+}
+
+function inicializarContenidoGeneral() {
+  const $ = id => document.getElementById(id);
+  const sec = $('sec-nutricion');
+  const vistaDia = sec?.querySelector('.view-single'), vistaIdea = sec?.querySelector('.view-idea');
+  const modalIdea = $('editIdeaModal'), modalVideo = $('editVideoModal');
+  [['closeEditIdeaModal', modalIdea], ['closeEditVideoModal', modalVideo]].forEach(([id, modal]) => {
+    $(id)?.addEventListener('click', () => modal.classList.remove('active-modal'));
+    modal?.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active-modal'); });
+  });
+
+  /* ---------- IDEAS DE COMIDAS ---------- */
+  window.renderIdeas = () => {
+    const grid = $('ideasGrid'); if (!grid) return;
+    grid.innerHTML = '';
+    contenidoIdeas.forEach((idea, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lib-tile idea-tile';
+      btn.innerHTML = `<span class="idea-foto"></span><span class="lib-num">${numero(i + 1)}</span><span class="lib-name">${escaparHTML(idea.titulo)}</span><span class="lib-go">${ICONO_PLAY}</span>`;
+      btn.addEventListener('click', () => abrirIdea(idea.id));
+      grid.appendChild(btn);
+      if (idea.imgKey) obtenerFotoGeneral(idea.imgKey).then(src => {
+        if (!src) return;
+        const f = btn.querySelector('.idea-foto');
+        f.style.backgroundImage = `linear-gradient(0deg, rgba(10,10,10,.88) 0%, rgba(10,10,10,.35) 55%, rgba(10,10,10,.15) 100%), url("${src}")`;
+        btn.classList.add('con-foto');
+      });
+    });
+    // Casilla para agregar: solo la ve el administrador
+    const add = document.createElement('button');
+    add.type = 'button'; add.className = 'lib-tile add admin-only';
+    add.innerHTML = '<span class="lib-plus">+</span><span class="lib-name">Agregar idea</span>';
+    add.addEventListener('click', () => abrirFormularioIdea(null));
+    grid.appendChild(add);
+    grid.parentNode.querySelectorAll('.ideas-vacio').forEach(el => el.remove());
+    if (!contenidoIdeas.length) {
+      const vacio = document.createElement('p');
+      vacio.className = 'ideas-vacio'; vacio.textContent = 'Pronto vas a encontrar acá nuevas ideas de comidas.';
+      grid.parentNode.insertBefore(vacio, grid);
+    }
+  };
+
+  async function abrirIdea(id) {
+    const idea = contenidoIdeas.find(x => x.id === id); if (!idea) return;
+    ideaActualId = id;
+    $('ideaTitulo').textContent = idea.titulo;
+    $('ideaPreparacion').textContent = idea.preparacion || '';
+    const ing = idea.ingredientes || [];
+    $('ideaCount').textContent = ing.length;
+    const ul = $('ideaIngredientes'); ul.innerHTML = '';
+    ing.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    const img = $('ideaImg'); img.alt = idea.titulo; img.removeAttribute('src'); img.style.display = 'none';
+    vistaDia?.classList.add('hidden'); vistaIdea?.classList.remove('hidden'); window.scrollTo(0, 0);
+    const src = idea.imgKey ? await obtenerFotoGeneral(idea.imgKey) : '';
+    if (src && ideaActualId === id) { img.src = src; img.style.display = 'block'; }
+  }
+  $('btnVolverIdea')?.addEventListener('click', () => { vistaIdea?.classList.add('hidden'); vistaDia?.classList.remove('hidden'); ideaActualId = null; });
+
+  function abrirFormularioIdea(id) {
+    try {
+      exigirAdmin();
+      editingIdeaId = id;
+      const idea = id ? contenidoIdeas.find(x => x.id === id) : null;
+      $('editIdeaHeading').textContent = idea ? 'Editar idea' : 'Agregar idea';
+      $('editIdeaTitulo').value = idea?.titulo || '';
+      $('editIdeaIngredientes').value = (idea?.ingredientes || []).join('\n');
+      $('editIdeaPrep').value = idea?.preparacion || '';
+      $('editIdeaImgFile').value = '';
+      modalIdea.classList.add('active-modal');
+    } catch (e) { informar(e); }
+  }
+  $('btnEditarIdea')?.addEventListener('click', () => abrirFormularioIdea(ideaActualId));
+  $('btnEliminarIdea')?.addEventListener('click', async () => {
+    try {
+      exigirAdmin();
+      const idea = contenidoIdeas.find(x => x.id === ideaActualId); if (!idea) return;
+      if (!confirm(`¿Eliminar la idea "${idea.titulo}"?`)) return;
+      contenidoIdeas = contenidoIdeas.filter(x => x.id !== idea.id);
+      await guardarIdeas();
+      borrarFotoGeneral(idea.imgKey);
+      ideaActualId = null; vistaIdea?.classList.add('hidden'); vistaDia?.classList.remove('hidden');
+      window.renderIdeas();
+    } catch (err) { informar(err); }
+  });
+  $('editIdeaForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const boton = e.submitter; if (boton) boton.disabled = true;
+    try {
+      exigirAdmin();
+      const datos = {
+        titulo: $('editIdeaTitulo').value.trim(),
+        ingredientes: $('editIdeaIngredientes').value.split('\n').map(x => x.trim()).filter(Boolean),
+        preparacion: $('editIdeaPrep').value.trim()
+      };
+      const file = $('editIdeaImgFile').files[0];
+      if (file && !file.type.startsWith('image/')) throw new Error('Seleccioná una imagen.');
+      const nuevaFoto = file ? await paso('subir foto', guardarFotoGeneral(file)) : '';
+      const previas = structuredClone(contenidoIdeas);
+      let fotoVieja = '', id = editingIdeaId;
+      if (id) {
+        const idea = contenidoIdeas.find(x => x.id === id);
+        fotoVieja = nuevaFoto ? idea.imgKey : '';
+        Object.assign(idea, datos); if (nuevaFoto) idea.imgKey = nuevaFoto;
+      } else {
+        id = nuevoId();
+        contenidoIdeas.push({ id, ...datos, imgKey: nuevaFoto });
+      }
+      try { await paso('guardar idea', guardarIdeas()); }
+      catch (err) { contenidoIdeas = previas; throw err; }
+      borrarFotoGeneral(fotoVieja);
+      modalIdea.classList.remove('active-modal');
+      window.renderIdeas();
+      if (ideaActualId === id) abrirIdea(id);
+    } catch (err) { informar(err); }
+    finally { if (boton) boton.disabled = false; }
+  });
+
+  /* ---------- BIBLIOTECA DE VIDEOS ---------- */
+  window.renderVideosMusculo = musculo => {
+    musculoActual = musculo;
+    const wrap = $('muscleVideosList'); if (!wrap) return;
+    wrap.innerHTML = '';
+    const lista = contenidoVideos[musculo] || [];
+    if (!lista.length) wrap.innerHTML = '<p class="videos-vacio">Todavía no hay videos en este grupo muscular.</p>';
+    lista.forEach(v => {
+      const yt = (v.url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+      const card = document.createElement('article'); card.className = 'media-card';
+      card.innerHTML = `<div class="media-top"><b>${escaparHTML(v.nombre)}</b></div><div class="media-container"><div class="media-placeholder${yt ? ' con-thumb' : ''}" role="button" tabindex="0" aria-label="Reproducir ${escaparHTML(v.nombre)}"><span class="play">${ICONO_PLAY}</span><span>Reproducir video</span></div></div><div class="admin-edit-tools"><button type="button" class="admin-pencil-btn" data-edit>Editar</button><button type="button" class="admin-trash-btn" data-delete>Eliminar</button></div>`;
+      const cont = card.querySelector('.media-container'), ph = card.querySelector('.media-placeholder');
+      if (yt) cont.style.background = `#000 url("https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg") center / cover no-repeat`;
+      const reproducir = () => { cont.style.background = '#000'; cont.innerHTML = videoEmbedHTML(v.url, true) || '<div class="video-vacio">No se pudo cargar el video.</div>'; };
+      ph.addEventListener('click', reproducir);
+      ph.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reproducir(); } });
+      card.querySelector('[data-edit]')?.addEventListener('click', () => abrirFormularioVideo(v.id));
+      card.querySelector('[data-delete]')?.addEventListener('click', () => eliminarVideo(v.id));
+      wrap.appendChild(card);
+    });
+  };
+
+  function abrirFormularioVideo(id) {
+    try {
+      exigirAdmin();
+      editingVideoId = id;
+      const v = id ? (contenidoVideos[musculoActual] || []).find(x => x.id === id) : null;
+      $('editVideoHeading').textContent = v ? 'Editar video' : 'Agregar video';
+      $('editVideoGrupo').textContent = musculoActual;
+      $('editVideoNombre').value = v?.nombre || '';
+      $('editVideoLink').value = v?.url || '';
+      modalVideo.classList.add('active-modal');
+    } catch (e) { informar(e); }
+  }
+  $('btnAgregarVideo')?.addEventListener('click', () => abrirFormularioVideo(null));
+  $('editVideoForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const boton = e.submitter; if (boton) boton.disabled = true;
+    const previo = structuredClone(contenidoVideos);
+    try {
+      exigirAdmin();
+      const nombre = $('editVideoNombre').value.trim(), url = $('editVideoLink').value.trim();
+      if (!/^https:\/\//i.test(url)) throw new Error('El enlace del video debe empezar con https://');
+      const lista = contenidoVideos[musculoActual] = contenidoVideos[musculoActual] || [];
+      if (editingVideoId) Object.assign(lista.find(x => x.id === editingVideoId), { nombre, url });
+      else lista.push({ id: nuevoId(), nombre, url });
+      await paso('guardar video', guardarVideos());
+      modalVideo.classList.remove('active-modal');
+      window.renderVideosMusculo(musculoActual);
+    } catch (err) { contenidoVideos = previo; informar(err); }
+    finally { if (boton) boton.disabled = false; }
+  });
+  async function eliminarVideo(id) {
+    const previo = structuredClone(contenidoVideos);
+    try {
+      exigirAdmin();
+      const v = (contenidoVideos[musculoActual] || []).find(x => x.id === id); if (!v) return;
+      if (!confirm(`¿Eliminar el video "${v.nombre}"?`)) return;
+      contenidoVideos[musculoActual] = contenidoVideos[musculoActual].filter(x => x.id !== id);
+      await paso('guardar videos', guardarVideos());
+      window.renderVideosMusculo(musculoActual);
+    } catch (err) { contenidoVideos = previo; informar(err); }
+  }
+
+  window.renderIdeas();
 }
 
 /* ---------- ARRANQUE ---------- */
