@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -65,7 +65,7 @@
     <a href="#" class="menu-item" data-target="sec-progreso">PROGRESO</a>
     <a href="#" class="menu-item" data-target="sec-info">INFO MÍ</a>
     <a href="#" class="menu-item" id="adminMenuItem" data-target="adminPanel" hidden>ADMINISTRACIÓN</a>
-    <a href="#" class="menu-item" id="logoutBtn" style="color: #ff3b30; margin-top: auto; border-top: 1px solid #222; padding-top: 15px;">CERRAR SESIÓN 🚪</a>
+    <a href="#" class="menu-item" id="logoutBtn" style="color: #ff3b30; margin-top: auto; border-top: 1px solid #222; padding-top: 15px;">CERRAR SESIÓN</a>
   </nav>
 
   <!-- CONTENEDOR PRINCIPAL DE SECCIONES -->
@@ -160,74 +160,105 @@
 
     <!-- PESTAÑA 2: ENTRENAMIENTO -->
     <section id="sec-entrenamiento" class="app-section">
-      
+
       <!-- VISTA INDIVIDUAL POR DÍA -->
       <div class="view-single">
-        <div class="days-bar red">
-          <button class="day-btn active" data-day="lun">LUN</button>
-          <button class="day-btn" data-day="mar">MAR</button>
-          <button class="day-btn" data-day="mie">MIÉ</button>
-          <button class="day-btn" data-day="jue">JUE</button>
-          <button class="day-btn" data-day="vie">VIE</button>
-          <button class="day-btn" data-day="sab">SÁB</button>
-          <button class="day-btn" data-day="dom">DOM</button>
+
+        <header class="sec-head">
+          <span class="sec-eyebrow">Entrenamiento</span>
+          <h1 class="sec-title">Entrená<span class="dot">.</span></h1>
+          <p class="sec-lead">Tu rutina de la semana, día por día.</p>
+        </header>
+
+        <div class="days-bar" aria-label="Días de la semana">
+          <button type="button" class="day-btn active" data-day="lun"><span class="dn">LUN</span><span class="dd"></span></button>
+          <button type="button" class="day-btn" data-day="mar"><span class="dn">MAR</span><span class="dd"></span></button>
+          <button type="button" class="day-btn" data-day="mie"><span class="dn">MIÉ</span><span class="dd"></span></button>
+          <button type="button" class="day-btn" data-day="jue"><span class="dn">JUE</span><span class="dd"></span></button>
+          <button type="button" class="day-btn" data-day="vie"><span class="dn">VIE</span><span class="dd"></span></button>
+          <button type="button" class="day-btn" data-day="sab"><span class="dn">SÁB</span><span class="dd"></span></button>
+          <button type="button" class="day-btn" data-day="dom"><span class="dn">DOM</span><span class="dd"></span></button>
         </div>
 
-        <div class="card entrenamiento">
-          <div>
-            <div class="card-header">
-              <h2>DÍA <span class="accent" id="entrenamientoDiaTitulo">[ LUN ]</span></h2>
-              <span>EJERCICIOS ✔</span>
-            </div>
-            <p class="rutina-subtitulo" id="entrenamientoEnfoque">Rutina asignada para hoy:</p>
-
-            <div class="ejercicios-lista-container" id="entrenamientoListaEjercicios">
-              <!-- Renderizado dinámico vía JS -->
-            </div>
+        <article class="dia-card">
+          <div class="dia-top">
+            <h2 class="dia-nombre" id="entrenamientoDiaTitulo">Lunes</h2>
+            <span class="dia-count" id="entrenamientoCount">0 ejercicios</span>
           </div>
-          <button type="button" id="btnAgregarEjercicio" class="admin-pencil-btn" style="display:none">＋ AGREGAR EJERCICIO</button>
-          <button class="btn-ver btn-ver-completo">VER COMPLETO</button>
-        </div>
 
-        <!-- SUB-SECCIÓN BIBLIOTECA DE VIDEOS POR GRUPO MUSCULAR -->
-        <div class="ideas-wrapper">
-          <h3 class="ideas-title red">BIBLIOTECA DE EJERCICIOS 📹</h3>
-          <div class="ideas-grid">
-            <div class="idea-square-card red" data-muscle="Pierna Completa"><p>Pierna Completa</p></div>
-            <div class="idea-square-card red" data-muscle="Espalda"><p>Espalda</p></div>
-            <div class="idea-square-card red" data-muscle="Pecho"><p>Pecho</p></div>
-            <div class="idea-square-card red" data-muscle="Hombros"><p>Hombros</p></div>
-            <div class="idea-square-card red" data-muscle="Bíceps"><p>Bíceps</p></div>
-            <div class="idea-square-card red" data-muscle="Tríceps"><p>Tríceps</p></div>
+          <div class="dia-enfoque">
+            <span class="dia-label">Enfoque</span>
+            <p id="entrenamientoEnfoque">Rutina asignada para hoy</p>
           </div>
-        </div>
+
+          <div class="ejercicios-lista-container" id="entrenamientoListaEjercicios">
+            <!-- Renderizado dinámico vía JS -->
+          </div>
+
+          <button type="button" id="btnAgregarEjercicio" class="admin-pencil-btn" style="display:none">＋ Agregar ejercicio</button>
+          <button type="button" class="btn-ver btn-ver-completo">
+            <span>Ver semana completa</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </article>
+
+        <!-- BIBLIOTECA DE VIDEOS POR GRUPO MUSCULAR -->
+        <section class="lib" aria-labelledby="libTitulo">
+          <div class="lib-head">
+            <h3 class="lib-title" id="libTitulo">Biblioteca</h3>
+            <span class="lib-sub">Videos por grupo muscular</span>
+          </div>
+          <div class="lib-grid">
+            <button type="button" class="lib-tile" data-muscle="Pierna Completa"><span class="lib-num">01</span><span class="lib-name">Pierna Completa</span><span class="lib-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+            <button type="button" class="lib-tile" data-muscle="Espalda"><span class="lib-num">02</span><span class="lib-name">Espalda</span><span class="lib-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+            <button type="button" class="lib-tile" data-muscle="Pecho"><span class="lib-num">03</span><span class="lib-name">Pecho</span><span class="lib-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+            <button type="button" class="lib-tile" data-muscle="Hombros"><span class="lib-num">04</span><span class="lib-name">Hombros</span><span class="lib-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+            <button type="button" class="lib-tile" data-muscle="Bíceps"><span class="lib-num">05</span><span class="lib-name">Bíceps</span><span class="lib-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+            <button type="button" class="lib-tile" data-muscle="Tríceps"><span class="lib-num">06</span><span class="lib-name">Tríceps</span><span class="lib-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+          </div>
+        </section>
 
       </div>
 
       <!-- VISTA DETALLE DE VIDEOS DEL MÚSCULO SELECCIONADO -->
       <div class="view-muscle-videos hidden">
-        <button class="btn-volver red" id="btnVolverMusculo">← VOLVER A BIBLIOTECA</button>
-        <h2 class="section-title red" id="muscleTitle">EJERCICIOS DE PIERNA</h2>
-        
+        <button type="button" class="btn-volver" id="btnVolverMusculo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          <span>Biblioteca</span>
+        </button>
+        <header class="sec-head compact">
+          <span class="sec-eyebrow">Biblioteca de ejercicios</span>
+          <h2 class="sec-title sm" id="muscleTitle">Pierna</h2>
+        </header>
+
         <div class="scroll-container">
-          <div class="card entrenamiento mb">
-            <div class="card-header">
-              <h2>EJERCICIO #1</h2>
-              <span class="accent">TÉCNICA</span>
+          <article class="media-card">
+            <div class="media-top">
+              <b>Ejercicio #1</b>
+              <span class="tag">Técnica</span>
             </div>
             <div class="media-container">
-              <div class="media-placeholder">▶ REPRODUCIR VIDEO</div>
+              <div class="media-placeholder">
+                <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+                <span>Reproducir video</span>
+              </div>
             </div>
             <p class="media-desc">Descripción genérica de la ejecución correcta, postura y rango de movimiento del ejercicio.</p>
-          </div>
+          </article>
         </div>
       </div>
 
       <!-- VISTA SEMANAL COMPLETA -->
       <div class="view-full hidden">
-        <button class="btn-volver red">← VOLVER AL DÍA</button>
-        <h2 class="section-title red">RUTINA SEMANAL COMPLETA</h2>
-        
+        <button type="button" class="btn-volver">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          <span>Volver al día</span>
+        </button>
+        <header class="sec-head compact">
+          <span class="sec-eyebrow">Entrenamiento</span>
+          <h2 class="sec-title sm">Semana completa<span class="dot">.</span></h2>
+        </header>
+
         <div class="scroll-container" id="entrenamientoScrollSemanal">
         </div>
       </div>
@@ -236,69 +267,81 @@
 
     <!-- PESTAÑA 3: NUTRICIÓN -->
     <section id="sec-nutricion" class="app-section">
-      
+
       <!-- VISTA INDIVIDUAL POR DÍA -->
       <div class="view-single">
-        
-        <div class="days-bar green">
-          <button class="day-btn active" data-day="lun">LUN</button>
-          <button class="day-btn" data-day="mar">MAR</button>
-          <button class="day-btn" data-day="mie">MIÉ</button>
-          <button class="day-btn" data-day="jue">JUE</button>
-          <button class="day-btn" data-day="vie">VIE</button>
-          <button class="day-btn" data-day="sab">SÁB</button>
-          <button class="day-btn" data-day="dom">DOM</button>
+
+        <header class="sec-head">
+          <span class="sec-eyebrow">Nutrición</span>
+          <h1 class="sec-title">Comé<br>bien<span class="dot">.</span></h1>
+          <p class="sec-lead">Tu plato de cada día, con todo lo que necesitás para prepararlo.</p>
+        </header>
+
+        <div class="days-bar" aria-label="Días de la semana">
+          <button type="button" class="day-btn active" data-day="lun"><span class="dn">LUN</span><span class="dd"></span></button>
+          <button type="button" class="day-btn" data-day="mar"><span class="dn">MAR</span><span class="dd"></span></button>
+          <button type="button" class="day-btn" data-day="mie"><span class="dn">MIÉ</span><span class="dd"></span></button>
+          <button type="button" class="day-btn" data-day="jue"><span class="dn">JUE</span><span class="dd"></span></button>
+          <button type="button" class="day-btn" data-day="vie"><span class="dn">VIE</span><span class="dd"></span></button>
+          <button type="button" class="day-btn" data-day="sab"><span class="dn">SÁB</span><span class="dd"></span></button>
+          <button type="button" class="day-btn" data-day="dom"><span class="dn">DOM</span><span class="dd"></span></button>
         </div>
 
-        <div class="card nutricion">
-          <div class="card-header">
-            <h2>DÍA <span class="accent" id="nutricionDiaTitulo">[ LUN ]</span></h2>
-            <span>COMIDAS 🥗</span>
+        <article class="comida-card">
+          <div class="comida-media">
+            <img alt="Plato de comida" class="comida-img" id="nutricionImg">
+            <span class="comida-dia" id="nutricionDiaTitulo">Lunes</span>
+            <h3 class="comida-title" id="nutricionPlatoTitulo">Cargando plato…</h3>
           </div>
-          
-          <div class="comida-item-horizontal">
-            <div class="comida-img-box">
-              <img src="" alt="Plato de Comida" class="comida-img" id="nutricionImg">
+
+          <div class="comida-body">
+            <div class="comida-seccion">
+              <h4 class="comida-label">Ingredientes <span class="n" id="nutricionCount">0</span></h4>
+              <ul class="comida-lista" id="nutricionIngredientes">
+              </ul>
             </div>
-            <div class="comida-info">
-              <h3 class="comida-title" id="nutricionPlatoTitulo">Cargando Plato...</h3>
-              
-              <div class="comida-seccion">
-                <strong>Ingredientes:</strong>
-                <ul class="comida-lista" id="nutricionIngredientes">
-                </ul>
-              </div>
 
-              <div class="comida-seccion">
-                <strong>Preparación:</strong>
-                <p class="comida-text" id="nutricionPreparacion">Cargando preparación...</p>
-              </div>
-
-              <div class="admin-edit-tools">
-                <button class="admin-pencil-btn green" id="btnEditarNutricionDirecto">✏️ Editar Plato y Foto</button>
-              </div>
+            <div class="comida-seccion comida-prep">
+              <h4 class="comida-label">Preparación</h4>
+              <p class="comida-text" id="nutricionPreparacion">Cargando preparación…</p>
             </div>
-          </div>
 
-          <button class="btn-ver btn-ver-completo">VER COMPLETO</button>
-        </div>
+            <div class="admin-edit-tools">
+              <button type="button" class="admin-pencil-btn green" id="btnEditarNutricionDirecto">Editar plato y foto</button>
+            </div>
 
-        <div class="ideas-wrapper">
-          <h3 class="ideas-title green">IDEAS DE COMIDAS 💡</h3>
-          <div class="ideas-grid">
-            <div class="idea-square-card green"><span class="plus-icon">+</span><p>Ingresar Comida</p></div>
-            <div class="idea-square-card green"><span class="plus-icon">+</span><p>Ingresar Comida</p></div>
-            <div class="idea-square-card green"><span class="plus-icon">+</span><p>Ingresar Comida</p></div>
-            <div class="idea-square-card green"><span class="plus-icon">+</span><p>Ingresar Comida</p></div>
+            <button type="button" class="btn-ver btn-ver-completo">
+              <span>Ver plan semanal</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
           </div>
-        </div>
+        </article>
+
+        <section class="lib" aria-labelledby="ideasTitulo">
+          <div class="lib-head">
+            <h3 class="lib-title" id="ideasTitulo">Ideas de comidas</h3>
+            <span class="lib-sub">Para variar tu semana</span>
+          </div>
+          <div class="lib-grid">
+            <div class="lib-tile add"><span class="lib-plus">+</span><span class="lib-name">Ingresar comida</span></div>
+            <div class="lib-tile add"><span class="lib-plus">+</span><span class="lib-name">Ingresar comida</span></div>
+            <div class="lib-tile add"><span class="lib-plus">+</span><span class="lib-name">Ingresar comida</span></div>
+            <div class="lib-tile add"><span class="lib-plus">+</span><span class="lib-name">Ingresar comida</span></div>
+          </div>
+        </section>
 
       </div>
 
       <!-- VISTA SEMANAL COMPLETA -->
       <div class="view-full hidden">
-        <button class="btn-volver green">← VOLVER AL DÍA</button>
-        <h2 class="section-title green">PLAN NUTRICIONAL SEMANAL</h2>
+        <button type="button" class="btn-volver">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          <span>Volver al día</span>
+        </button>
+        <header class="sec-head compact">
+          <span class="sec-eyebrow">Nutrición</span>
+          <h2 class="sec-title sm">Plan semanal<span class="dot">.</span></h2>
+        </header>
 
         <div class="scroll-container" id="nutricionScrollSemanal">
         </div>
@@ -325,51 +368,59 @@
   </main>
 
   <!-- MODAL DE EDICIÓN DE EJERCICIOS -->
-  <div id="editModal" class="overlay" style="z-index: 9999;">
-    <div class="card" style="width: 100%; max-width: 450px; background: #141414; border: 1px solid #ff3b30; padding: 25px;">
-      <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-        <h2 style="color: #ff3b30; font-size: 1.1rem;">EDITAR EJERCICIO Y VIDEO</h2>
-        <button type="button" id="closeEditModal" style="background: none; border: none; color: #888; font-size: 1.3rem; cursor: pointer;">✕</button>
+  <div id="editModal" class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editModalTitulo">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-eyebrow">Entrenamiento</span>
+          <h2 id="editModalTitulo">Editar ejercicio</h2>
+        </div>
+        <button type="button" id="closeEditModal" class="sheet-close" aria-label="Cerrar">✕</button>
       </div>
-      <form id="editExerciseForm" style="display: flex; flex-direction: column; gap: 12px;">
-        <label style="font-size: 0.8rem; color: #aaa;">Título del ejercicio:</label>
-        <input type="text" id="editNombre" required style="background: #1a1a1a; color: #fff; padding: 10px; border: 1px solid #333; border-radius: 6px; outline: none;">
-
-        <label style="font-size: 0.8rem; color: #aaa;">Series y Repeticiones:</label>
-        <input type="text" id="editSeries" required style="background: #1a1a1a; color: #fff; padding: 10px; border: 1px solid #333; border-radius: 6px; outline: none;">
-
-        <label style="font-size: 0.8rem; color: #aaa;">Descripción / Técnica:</label>
-        <textarea id="editTecnica" rows="3" required style="background: #1a1a1a; color: #fff; padding: 10px; border: 1px solid #333; border-radius: 6px; outline: none; resize: none;"></textarea>
-
-        <label style="font-size: 0.8rem; color: #aaa;">Enlace del video (YouTube, Google Drive o .mp4 con https://):</label>
-        <input type="url" id="editVideoUrl" placeholder="https://www.youtube.com/watch?v=..." style="background: #1a1a1a; color: #fff; padding: 10px; border: 1px solid #333; border-radius: 6px; outline: none;">
-
-        <button type="submit" class="btn-ver" style="margin-top: 10px; width: 100%; text-align: center; border: 1px solid #ff3b30; color: #ff3b30;">GUARDAR CAMBIOS 💾</button>
+      <form id="editExerciseForm" class="sheet-form">
+        <label class="field"><span>Título del ejercicio</span>
+          <input type="text" id="editNombre" required>
+        </label>
+        <label class="field"><span>Series y repeticiones</span>
+          <input type="text" id="editSeries" required>
+        </label>
+        <label class="field"><span>Descripción / técnica</span>
+          <textarea id="editTecnica" rows="3" required></textarea>
+        </label>
+        <label class="field"><span>Enlace del video (YouTube, Google Drive o .mp4 con https://)</span>
+          <input type="url" id="editVideoUrl" placeholder="https://www.youtube.com/watch?v=...">
+        </label>
+        <button type="submit" class="sheet-submit">Guardar cambios</button>
       </form>
     </div>
   </div>
 
   <!-- MODAL DE EDICIÓN DE NUTRICIÓN -->
-  <div id="editNutriModal" class="overlay" style="z-index: 9999;">
-    <div class="card" style="width: 100%; max-width: 450px; background: #141414; border: 1px solid #34c759; padding: 25px;">
-      <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-        <h2 style="color: #34c759; font-size: 1.1rem;">EDITAR PLATO Y FOTO</h2>
-        <button type="button" id="closeEditNutriModal" style="background: none; border: none; color: #888; font-size: 1.3rem; cursor: pointer;">✕</button>
+  <div id="editNutriModal" class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editNutriTitulo2">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-eyebrow">Nutrición</span>
+          <h2 id="editNutriTitulo2">Editar plato y foto</h2>
+        </div>
+        <button type="button" id="closeEditNutriModal" class="sheet-close" aria-label="Cerrar">✕</button>
       </div>
-      <form id="editNutriForm" style="display: flex; flex-direction: column; gap: 12px;">
-        <label style="font-size: 0.8rem; color: #aaa;">Título del plato:</label>
-        <input type="text" id="editNutriTitulo" required style="background: #1a1a1a; color: #fff; padding: 10px; border: 1px solid #333; border-radius: 6px; outline: none;">
-
-        <label style="font-size: 0.8rem; color: #aaa;">Ingredientes (uno por línea):</label>
-        <textarea id="editNutriIngredientes" rows="4" placeholder="200 g de pollo&#10;80 g de arroz" style="background: #1a1a1a; color: #fff; padding: 10px; border: 1px solid #333; border-radius: 6px; outline: none; resize: vertical;"></textarea>
-
-        <label style="font-size: 0.8rem; color: #aaa;">Preparación:</label>
-        <textarea id="editNutriPrep" rows="3" required style="background: #1a1a1a; color: #fff; padding: 10px; border: 1px solid #333; border-radius: 6px; outline: none; resize: none;"></textarea>
-
-        <label style="font-size: 0.8rem; color: #aaa;">Subir foto del plato (imagen):</label>
-        <input type="file" id="editNutriImgFile" accept="image/*" style="background: #1a1a1a; color: #aaa; padding: 8px; border: 1px dashed #444; border-radius: 6px; cursor: pointer;">
-
-        <button type="submit" class="btn-ver" style="margin-top: 10px; width: 100%; text-align: center; border: 1px solid #34c759; color: #34c759;">GUARDAR CAMBIOS 💾</button>
+      <form id="editNutriForm" class="sheet-form">
+        <label class="field"><span>Título del plato</span>
+          <input type="text" id="editNutriTitulo" required>
+        </label>
+        <label class="field"><span>Ingredientes (uno por línea)</span>
+          <textarea id="editNutriIngredientes" rows="4" placeholder="200 g de pollo&#10;80 g de arroz"></textarea>
+        </label>
+        <label class="field"><span>Preparación</span>
+          <textarea id="editNutriPrep" rows="3" required></textarea>
+        </label>
+        <label class="field"><span>Foto del plato</span>
+          <input type="file" id="editNutriImgFile" accept="image/*">
+        </label>
+        <button type="submit" class="sheet-submit">Guardar cambios</button>
       </form>
     </div>
   </div>
@@ -377,7 +428,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
   <script>
     (function () {
       // 1) Botones del inicio: simulan el click del ítem de menú correspondiente.
@@ -430,6 +481,19 @@
         });
       });
       pintar();
+
+      // 4) Tiras de días (entrenamiento y nutrición): número de fecha de esta semana y marca de "hoy".
+      var ORDEN = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
+      var hoy = new Date(), dow = (hoy.getDay() + 6) % 7;
+      var lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - dow);
+      document.querySelectorAll('.days-bar .day-btn').forEach(function (b) {
+        var i = ORDEN.indexOf(b.getAttribute('data-day'));
+        if (i < 0) return;
+        var f = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i);
+        var dd = b.querySelector('.dd');
+        if (dd) dd.textContent = f.getDate();
+        if (i === dow) b.classList.add('hoy');
+      });
     })();
   </script>
 </body>
