@@ -111,6 +111,8 @@ body {
 
 .overlay.active,
 #editModal.active-modal,
+#editBloqueModal.active-modal,
+#editDiaModal.active-modal,
 #editNutriModal.active-modal {
   display: flex !important;
 }
@@ -238,7 +240,7 @@ body.is-admin .admin-edit-tools {
 .admin-users-list { display: grid; gap: 7px; margin-top: 10px; }
 .admin-user-btn { width: 100%; text-align: left; background: #181818; border: 1px solid #333; border-radius: 7px; color: #ddd; padding: 10px 12px; cursor: pointer; overflow-wrap: anywhere; }
 .admin-user-btn:hover, .admin-user-btn.selected { border-color: #ff3b30; color: #fff; background: #241515; }
-body.is-admin #btnAgregarEjercicio { display: inline-block !important; margin: 8px 0; }
+body.is-admin #btnAgregarBloque { display: inline-block !important; margin: 8px 0; }
 
 /* Ocultar la entrada administrativa a cuentas que no tengan permisos. */
 .menu-item[hidden] { display: none !important; }
@@ -1348,7 +1350,7 @@ body.is-admin #btnAgregarEjercicio { display: inline-block !important; margin: 8
 #sec-entrenamiento .admin-trash-btn { border-color: #3a3a3a; color: #aaa; }
 #sec-entrenamiento .admin-trash-btn:hover { background: #2a2a2a; color: #fff; }
 
-#sec-entrenamiento #btnAgregarEjercicio { width: 100%; margin: 0 0 10px; border-style: dashed; }
+#sec-entrenamiento #btnAgregarBloque { width: 100%; margin: 0 0 10px; border-style: dashed; }
 
 /* ---------- Biblioteca / Ideas ---------- */
 .lib { margin-top: 30px; }
@@ -1758,6 +1760,8 @@ body.is-admin #btnAgregarEjercicio { display: inline-block !important; margin: 8
 
 /* ---------- Formularios de edición: hoja inferior ---------- */
 #editModal,
+#editBloqueModal,
+#editDiaModal,
 #editNutriModal {
   z-index: 9999;
   align-items: flex-end;
@@ -1765,7 +1769,7 @@ body.is-admin #btnAgregarEjercicio { display: inline-block !important; margin: 8
           backdrop-filter: blur(4px);
 }
 
-#editModal { --acc: #ff3b30; --acc-ink: #ffffff; }
+#editModal, #editBloqueModal, #editDiaModal { --acc: #ff3b30; --acc-ink: #ffffff; }
 #editNutriModal { --acc: #34c759; --acc-ink: #06130a; }
 
 .sheet {
@@ -1883,3 +1887,248 @@ body.is-admin #btnAgregarEjercicio { display: inline-block !important; margin: 8
 @media (prefers-reduced-motion: reduce) {
   .day-btn, .ejercicio-item, .ejercicio-arrow, .ejercicio-body, .lib-tile, .btn-ver-completo svg, .sheet { transition: none; animation: none; }
 }
+
+/* ============================================================
+   ENTRENAMIENTO: grupo muscular bajo el día + bloques
+   ============================================================ */
+
+/* Grupo muscular dentro de la tira de días */
+.day-btn .dg {
+  width: 100%;
+  min-height: .7rem;
+  padding: 0 2px;
+  overflow: hidden;
+  color: var(--acc);
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.day-btn.active .dg { color: var(--acc-ink); }
+@media (min-width: 720px) { .day-btn .dg { font-size: .62rem; } }
+
+/* Grupo muscular bajo el nombre del día (tarjeta) */
+.dia-titulo { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.dia-grupo {
+  color: var(--acc);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.dia-grupo[hidden] { display: none; }
+.dia-enfoque .admin-edit-tools { margin-top: 12px; }
+
+/* Bloques */
+.ejercicios-lista-container { gap: 10px; }
+
+.bloque {
+  overflow: hidden;
+  background: var(--s-raise);
+  border: 1px solid var(--s-line);
+  border-radius: 18px;
+  transition: border-color .2s;
+}
+.bloque.abierto { border-color: var(--acc-line); }
+
+.bloque-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 14px 16px;
+  background: none;
+  border: 0;
+  color: var(--s-text);
+  text-align: left;
+  cursor: pointer;
+}
+.bloque-header:focus-visible { outline: 2px solid var(--s-text); outline-offset: -2px; border-radius: 18px; }
+
+.bloque-titulo {
+  flex: 1;
+  min-width: 0;
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.1;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.bloque-n {
+  flex: none;
+  min-width: 26px;
+  padding: 3px 9px;
+  border: 1px solid var(--acc-line);
+  border-radius: 999px;
+  background: var(--acc-soft);
+  color: var(--acc);
+  font-size: .75rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.bloque-mas {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--s-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: transform .3s ease, stroke .2s;
+}
+.bloque.abierto .bloque-mas { transform: rotate(45deg); stroke: var(--acc); }
+
+.bloque-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .3s ease, visibility 0s linear .3s;
+}
+.bloque.abierto .bloque-body {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows .3s ease, visibility 0s;
+}
+.bloque-body-inner { min-height: 0; overflow: hidden; padding: 0 10px; border-top: 1px solid transparent; }
+.bloque.abierto .bloque-body-inner { padding-bottom: 10px; border-top-color: var(--s-line); padding-top: 10px; }
+
+.bloque-lista { display: flex; flex-direction: column; gap: 8px; }
+.bloque-vacio { padding: 8px 6px; color: var(--s-muted); font-size: .85rem; }
+.bloque-body-inner > .admin-edit-tools { margin-top: 12px; }
+
+/* Ejercicio dentro de un bloque: miniatura + nombre + series */
+.bloque .ejercicio-item { background: var(--s-surface); }
+.bloque .ejercicio-item.active { background: #1c1c1c; }
+.bloque .ejercicio-header { gap: 12px; min-height: 76px; padding: 10px 12px 10px 10px; }
+
+.ejercicio-thumb {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 52px;
+  overflow: hidden;
+  background: #0b0b0b;
+  border: 1px solid var(--s-line);
+  border-radius: 10px;
+}
+.ejercicio-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.ejercicio-thumb svg { width: 20px; height: 20px; fill: var(--s-muted); }
+
+.ejercicio-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.ejercicio-info .ejercicio-nombre { flex: none; }
+.ejercicio-meta {
+  color: var(--acc);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Superserie: sub-encabezado + ejercicios agrupados */
+.superserie { display: flex; flex-direction: column; gap: 8px; padding: 10px 0 2px; }
+.superserie-label {
+  padding: 0 4px;
+  color: var(--s-muted);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.superserie-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 10px;
+  border-left: 2px solid var(--acc-line);
+}
+
+/* Semana completa: bloques */
+.resumen-bloque { padding-top: 14px; }
+.resumen-bloque-titulo {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--s-muted);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloque, .bloque-mas, .bloque-body { transition: none; }
+}
+
+/* ============================================================
+   IDEAS DE COMIDAS + BIBLIOTECA DE VIDEOS (contenido editable por el admin)
+   ============================================================ */
+
+/* Elementos que solo ve el administrador */
+.admin-only { display: none !important; }
+body.is-admin .admin-only { display: flex !important; }
+
+/* Tarjeta de idea: se ve como una tarjeta normal de la biblioteca, con foto de fondo si la tiene */
+.idea-tile { min-height: 150px; overflow: hidden; }
+.idea-tile .idea-foto {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: var(--foto-filtro, none);
+}
+.idea-tile .lib-num,
+.idea-tile .lib-name { position: relative; z-index: 1; overflow-wrap: anywhere; }
+.idea-tile .lib-go { z-index: 1; }
+.idea-tile.con-foto .lib-num { color: rgba(255, 255, 255, .75); }
+.idea-tile.con-foto .lib-name { text-shadow: 0 2px 12px rgba(0, 0, 0, .55); }
+.idea-tile.con-foto .lib-go { background: rgba(13, 13, 13, .6); border-color: rgba(255, 255, 255, .2); }
+
+/* Casilla "Agregar idea" (admin): conserva el estilo punteado */
+.lib-tile.add.admin-only { flex-direction: column; }
+
+.ideas-vacio,
+.videos-vacio {
+  margin: 0 4px 12px;
+  padding: 18px;
+  border: 1px dashed #3a3a3a;
+  border-radius: 14px;
+  color: var(--s-muted);
+  font-size: .85rem;
+  line-height: 1.45;
+  text-align: center;
+}
+.videos-vacio { margin: 0 0 12px; }
+
+/* Detalle de una idea: usa la misma tarjeta que el plato del día */
+.view-idea { max-width: 720px; margin: 0 auto; }
+.view-idea.hidden { display: none !important; }
+
+/* Videos de un grupo muscular */
+.view-muscle-videos > .admin-edit-tools { margin: 0 0 14px; }
+.media-container .video-box { margin: 0; height: 100%; border-radius: 0; }
+.media-placeholder.con-thumb { background: rgba(0, 0, 0, .38); color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+.media-placeholder:focus-visible { outline: 2px solid var(--s-text); outline-offset: -4px; }
+.media-card .admin-edit-tools { margin-top: 12px; }
+
+/* Modales nuevos */
+#editIdeaModal,
+#editVideoModal {
+  z-index: 9999;
+  align-items: flex-end;
+  -webkit-backdrop-filter: blur(4px);
+          backdrop-filter: blur(4px);
+}
+#editIdeaModal.active-modal,
+#editVideoModal.active-modal { display: flex !important; }
+#editVideoModal { --acc: #ff3b30; --acc-ink: #ffffff; }
+#editIdeaModal { --acc: #34c759; --acc-ink: #06130a; }
