@@ -133,43 +133,6 @@ body {
   display: none !important;
 }
 
-/* BARRA DE DÍAS DE LA SEMANA */
-.days-bar {
-  display: flex;
-  justify-content: space-between;
-  gap: 5px;
-  max-width: 500px;
-  margin: 0 auto 15px auto;
-  overflow-x: auto;
-  padding-bottom: 5px;
-}
-
-.day-btn {
-  background-color: #1a1a1a;
-  border: 1px solid #333;
-  color: #888;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-weight: bold;
-  font-size: 0.8rem;
-  cursor: pointer;
-  flex: 1;
-  text-align: center;
-  transition: all 0.2s;
-}
-
-.days-bar.red .day-btn.active {
-  background-color: #ff3b30;
-  color: #ffffff;
-  border-color: #ff3b30;
-}
-
-.days-bar.green .day-btn.active {
-  background-color: #34c759;
-  color: #000000;
-  border-color: #34c759;
-}
-
 /* TARJETAS BASE */
 .card {
   background-color: #121212;
@@ -187,326 +150,6 @@ body {
   margin-bottom: 15px;
 }
 
-/* ENTRENAMIENTO (ROJO) */
-.card.entrenamiento {
-  border: 1px solid #ff3b30;
-  box-shadow: inset 0 0 10px rgba(255, 59, 48, 0.1);
-}
-
-.card.entrenamiento h2, 
-.card.entrenamiento .accent {
-  color: #ff3b30;
-}
-
-.card.entrenamiento .btn-ver {
-  border: 1px solid #ff3b30;
-  color: #ff3b30;
-}
-
-.rutina-subtitulo {
-  color: #888;
-  font-size: 0.85rem;
-  margin-bottom: 12px;
-  font-weight: 600;
-}
-
-.ejercicios-lista-container {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.ejercicio-item {
-  background-color: #1a1a1a;
-  border: 1px solid #282828;
-  border-radius: 8px;
-  overflow: hidden;
-  transition: border-color 0.2s ease;
-}
-
-.ejercicio-item.active {
-  border-color: #ff3b30;
-}
-
-.ejercicio-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px;
-  cursor: pointer;
-  user-select: none;
-  background-color: #1a1a1a;
-  transition: background-color 0.2s;
-}
-
-.ejercicio-header:hover {
-  background-color: #222;
-}
-
-.ejercicio-info-main {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-}
-
-.ejercicio-nombre {
-  color: #ffffff;
-  font-size: 0.9rem;
-  font-weight: bold;
-}
-
-.ejercicio-series {
-  font-size: 0.75rem;
-  background-color: #261515;
-  color: #ff3b30;
-  padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid #ff3b30;
-  white-space: nowrap;
-}
-
-.ejercicio-arrow {
-  color: #ff3b30;
-  font-size: 0.8rem;
-  transition: transform 0.3s ease;
-  margin-left: 8px;
-}
-
-.ejercicio-item.active .ejercicio-arrow {
-  transform: rotate(180deg);
-}
-
-.ejercicio-body {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.3s cubic-bezier(0, 1, 0, 1);
-  background-color: #141414;
-  padding: 0 12px;
-}
-
-.ejercicio-item.active .ejercicio-body {
-  max-height: 500px;
-  padding: 12px;
-  transition: max-height 0.3s ease-in-out;
-  border-top: 1px solid #282828;
-}
-
-.video-box {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background-color: #000;
-  border-radius: 6px;
-  overflow: hidden;
-  margin-bottom: 8px;
-}
-
-.video-box video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ejercicio-ejecucion {
-  font-size: 0.8rem;
-  color: #bbb;
-  line-height: 1.3;
-}
-
-.resumen-ejercicio-item {
-  padding: 6px 0;
-  border-bottom: 1px dashed #222;
-  font-size: 0.82rem;
-  display: flex;
-  justify-content: space-between;
-}
-
-.resumen-ejercicio-item:last-child {
-  border-bottom: none;
-}
-
-.resumen-nombre {
-  color: #ddd;
-}
-
-.resumen-series {
-  color: #ff3b30;
-  font-weight: bold;
-}
-
-/* NUTRICIÓN (VERDE) */
-.card.nutricion {
-  border: 1px solid #34c759;
-  box-shadow: inset 0 0 10px rgba(52, 199, 89, 0.1);
-}
-
-.card.nutricion h2, 
-.card.nutricion .accent {
-  color: #34c759;
-}
-
-.card.nutricion .btn-ver {
-  border: 1px solid #34c759;
-  color: #34c759;
-}
-
-.comida-item-horizontal {
-  display: flex;
-  align-items: flex-start;
-  gap: 15px;
-  background-color: #181818;
-  border: 1px solid #282828;
-  border-radius: 10px;
-  padding: 15px;
-  margin: 10px 0;
-}
-
-.comida-img-box {
-  width: 130px;
-  height: 130px;
-  min-width: 85px;
-  border-radius: 8px;
-  overflow: hidden;
-  margin-top: 50px;
-  background-color: #222;
-  border: 1px solid #333;
-}
-
-.comida-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.comida-info {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex: 1;
-}
-
-.comida-title {
-  color: #34c759;
-  font-size: 1.05rem;
-  font-weight: bold;
-}
-
-.comida-seccion {
-  font-size: 0.82rem;
-  color: #ccc;
-}
-
-.comida-seccion strong {
-  color: #fff;
-  display: block;
-  margin-bottom: 4px;
-}
-
-.comida-lista {
-  list-style-type: disc;
-  padding-left: 18px;
-  margin: 0;
-  color: #bbb;
-}
-
-.comida-lista li {
-  margin-bottom: 3px;
-  line-height: 1.3;
-}
-
-.comida-text {
-  font-size: 0.82rem;
-  color: #aaa;
-  line-height: 1.4;
-}
-
-/* SUB-SECCIÓN DE CARDS / GRILLA */
-.ideas-wrapper {
-  max-width: 500px;
-  margin: 25px auto 0 auto;
-}
-
-.ideas-title {
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-  letter-spacing: 0.5px;
-  font-weight: bold;
-}
-
-.ideas-title.red { color: #ff3b30; }
-.ideas-title.green { color: #34c759; }
-
-.ideas-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.idea-square-card {
-  background-color: #141414;
-  border-radius: 12px;
-  aspect-ratio: 1 / 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-align: center;
-}
-
-.idea-square-card.red { border: 1px dashed #ff3b30; }
-.idea-square-card.red:hover { background-color: #1f1414; border-style: solid; }
-.idea-square-card.green { border: 1px dashed #34c759; }
-.idea-square-card.green:hover { background-color: #141f16; border-style: solid; }
-
-.plus-icon {
-  font-size: 2rem;
-  color: #34c759;
-  line-height: 1;
-  margin-bottom: 6px;
-}
-
-.idea-square-card p {
-  color: #dddddd;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-/* BOTÓN VOLVER Y TÍTULOS */
-.btn-volver {
-  background: transparent;
-  border: none;
-  font-weight: bold;
-  font-size: 0.9rem;
-  cursor: pointer;
-  margin-bottom: 15px;
-  display: block;
-  max-width: 500px;
-  margin-left: auto;
-  margin-right: auto;
-  text-align: left;
-}
-
-.btn-volver.red { color: #ff3b30; }
-.btn-volver.green { color: #34c759; }
-
-.section-title {
-  text-align: center;
-  font-size: 1.1rem;
-  margin-bottom: 20px;
-  letter-spacing: 1px;
-}
-
-.section-title.red { color: #ff3b30; }
-.section-title.green { color: #34c759; }
-
-.scroll-container {
-  max-width: 500px;
-  margin: 0 auto;
-}
 
 .card-header {
   display: flex;
@@ -1335,4 +978,908 @@ body.is-admin #btnAgregarEjercicio { display: inline-block !important; margin: 8
 
 @media (prefers-reduced-motion: reduce) {
   .auth-field input, .auth-submit, .auth-toggle { transition: none; }
+}
+
+
+/* ==========================================================
+   ENTRENAMIENTO y NUTRICIÓN — estilo app, mobile first
+   Negro / blanco, con toques ROJOS (entrenamiento) y VERDES (nutrición).
+   Todo el color de acento sale de --acc: cambialo y cambia toda la sección.
+   Foto del plato en blanco y negro: en #sec-nutricion poné --foto-filtro: grayscale(1) contrast(1.05);
+   ========================================================== */
+#sec-entrenamiento,
+#sec-nutricion {
+  --s-surface: #141414;
+  --s-raise: #1a1a1a;
+  --s-line: #2a2a2a;
+  --s-text: #f2f2f2;
+  --s-muted: #9a9a9a;
+  --acc: #ff3b30;
+  --acc-soft: rgba(255, 59, 48, .14);
+  --acc-line: rgba(255, 59, 48, .45);
+  --acc-ink: #ffffff;
+  max-width: 720px;
+  margin: 0 auto 24px;
+}
+
+#sec-nutricion {
+  --acc: #34c759;
+  --acc-soft: rgba(52, 199, 89, .14);
+  --acc-line: rgba(52, 199, 89, .45);
+  --acc-ink: #06130a;
+  --foto-filtro: none;
+}
+
+/* En el celular estas secciones aprovechan todo el ancho */
+@media (max-width: 719px) {
+  .main-content:has(#sec-entrenamiento.active),
+  .main-content:has(#sec-nutricion.active) { padding: 14px 14px 28px; }
+}
+
+#sec-entrenamiento button,
+#sec-nutricion button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+
+/* ---------- Encabezado de sección ---------- */
+.sec-head { padding: 6px 4px 18px; }
+.sec-head.compact { padding-bottom: 14px; }
+
+.sec-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--acc);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.sec-eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--acc);
+}
+
+.sec-title {
+  margin: 10px 0 10px;
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: clamp(3.2rem, 15vw, 4.6rem);
+  line-height: .92;
+  letter-spacing: -.5px;
+  text-transform: uppercase;
+  color: var(--s-text);
+}
+
+.sec-title.sm { margin: 8px 0 0; font-size: clamp(2.3rem, 11vw, 3.1rem); }
+.sec-title .dot { color: var(--acc); }
+
+.sec-lead { max-width: 34ch; color: #bdbdbd; font-size: .98rem; line-height: 1.5; }
+
+/* ---------- Tira de días ---------- */
+.days-bar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  max-width: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.day-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 0 8px;
+  background: var(--s-surface);
+  border: 1px solid var(--s-line);
+  border-radius: 16px;
+  color: var(--s-muted);
+  cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s, transform .15s;
+}
+
+.day-btn .dn { font-size: .66rem; font-weight: 700; letter-spacing: .08em; }
+
+.day-btn .dd {
+  min-height: 1.35rem;
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--s-text);
+  font-variant-numeric: tabular-nums;
+  transition: color .2s;
+}
+
+/* Punto de "hoy" */
+.day-btn::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.day-btn.hoy::after { background: var(--acc); }
+.day-btn:active { transform: scale(.96); }
+
+.day-btn.active {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--acc-ink);
+}
+
+.day-btn.active .dd { color: var(--acc-ink); }
+.day-btn.active.hoy::after { background: var(--acc-ink); }
+
+.day-btn:focus-visible,
+.btn-volver:focus-visible,
+.btn-ver-completo:focus-visible,
+.lib-tile:focus-visible,
+.ejercicio-header:focus-visible {
+  outline: 2px solid var(--s-text);
+  outline-offset: 3px;
+}
+
+/* ---------- Tarjeta del día (entrenamiento) ---------- */
+.dia-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px 16px;
+  border: 1px solid var(--s-line);
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 70% at 100% 0%, var(--acc-soft) 0%, transparent 60%),
+    var(--s-surface);
+}
+
+.dia-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+
+.dia-nombre {
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.6rem, 13vw, 3.6rem);
+  line-height: .92;
+  text-transform: uppercase;
+  color: var(--s-text);
+}
+
+.dia-count {
+  flex: none;
+  margin-bottom: 4px;
+  padding: 6px 12px;
+  border: 1px solid var(--acc-line);
+  border-radius: 999px;
+  background: var(--acc-soft);
+  color: var(--acc);
+  font-size: .78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dia-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--s-muted);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.dia-enfoque { margin: 16px 0 18px; padding-top: 14px; border-top: 1px solid var(--s-line); }
+.dia-enfoque p { color: #dedede; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+
+/* ---------- Lista de ejercicios (acordeón) ---------- */
+.ejercicios-lista-container { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+
+.ejercicio-item {
+  overflow: hidden;
+  background: var(--s-raise);
+  border: 1px solid var(--s-line);
+  border-radius: 16px;
+  transition: border-color .2s, background .2s;
+}
+
+.ejercicio-item.active { border-color: var(--acc-line); background: #1c1c1c; }
+
+.ejercicio-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 12px 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ejercicio-num {
+  flex: none;
+  min-width: 1.5em;
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #595959;
+  font-variant-numeric: tabular-nums;
+  transition: color .2s;
+}
+
+.ejercicio-item.active .ejercicio-num { color: var(--acc); }
+
+.ejercicio-nombre { flex: 1; min-width: 0; color: var(--s-text); font-size: .95rem; font-weight: 600; line-height: 1.3; }
+
+.ejercicio-series {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--acc-line);
+  border-radius: 999px;
+  background: var(--acc-soft);
+  color: var(--acc);
+  font-size: .78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ejercicio-arrow {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--s-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .3s ease, stroke .2s;
+}
+
+.ejercicio-item.active .ejercicio-arrow { transform: rotate(180deg); stroke: var(--s-text); }
+
+/* Apertura suave sin alturas fijas */
+.ejercicio-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .3s ease, visibility 0s linear .3s;
+}
+
+.ejercicio-item.active .ejercicio-body {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows .3s ease, visibility 0s;
+}
+
+.ejercicio-body-inner { min-height: 0; overflow: hidden; padding: 0 14px; }
+
+.video-box {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 2px 0 12px;
+  overflow: hidden;
+  background: #000;
+  border-radius: 12px;
+}
+
+.video-box video { width: 100%; height: 100%; object-fit: contain; }
+
+.video-vacio {
+  margin: 2px 0 12px;
+  padding: 18px;
+  border: 1px dashed #3a3a3a;
+  border-radius: 12px;
+  color: var(--s-muted);
+  font-size: .82rem;
+  text-align: center;
+}
+
+.ejercicio-ejecucion { margin-bottom: 14px; color: #c4c4c4; font-size: .9rem; line-height: 1.5; }
+
+.ejercicio-tag {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--acc);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.ejercicio-body-inner .admin-edit-tools { margin: 0 0 14px; }
+
+/* ---------- Botón "ver completo" ---------- */
+.btn-ver-completo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 4px;
+  padding: 0 20px;
+  background: transparent;
+  color: var(--s-text);
+  border: 1px solid #3a3a3a;
+  border-radius: 999px;
+  font-size: .95rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+
+.btn-ver-completo svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .2s;
+}
+
+.btn-ver-completo:hover { border-color: var(--s-text); background: rgba(255, 255, 255, .05); }
+.btn-ver-completo:hover svg { transform: translateX(3px); }
+
+/* ---------- Botones de admin dentro de estas secciones ---------- */
+#sec-entrenamiento .admin-pencil-btn,
+#sec-nutricion .admin-pencil-btn,
+#sec-entrenamiento .admin-trash-btn {
+  min-height: 40px;
+  padding: 9px 16px;
+  background: transparent;
+  border: 1px solid var(--acc-line);
+  border-radius: 999px;
+  color: var(--acc);
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+#sec-entrenamiento .admin-pencil-btn:hover,
+#sec-nutricion .admin-pencil-btn:hover { background: var(--acc); color: var(--acc-ink); }
+
+#sec-entrenamiento .admin-trash-btn { border-color: #3a3a3a; color: #aaa; }
+#sec-entrenamiento .admin-trash-btn:hover { background: #2a2a2a; color: #fff; }
+
+#sec-entrenamiento #btnAgregarEjercicio { width: 100%; margin: 0 0 10px; border-style: dashed; }
+
+/* ---------- Biblioteca / Ideas ---------- */
+.lib { margin-top: 30px; }
+
+.lib-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 12px; }
+
+.lib-title {
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: 1.7rem;
+  line-height: 1;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--s-text);
+}
+
+.lib-sub { color: var(--s-muted); font-size: .8rem; text-align: right; }
+
+.lib-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.lib-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: 118px;
+  padding: 14px;
+  background: var(--s-surface);
+  border: 1px solid var(--s-line);
+  border-radius: 18px;
+  color: var(--s-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .15s;
+}
+
+.lib-tile:hover { border-color: var(--acc-line); background: #181818; }
+.lib-tile:active { transform: scale(.98); }
+
+.lib-num { color: var(--s-muted); font-size: .75rem; font-weight: 700; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+
+.lib-name {
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  line-height: .98;
+  text-transform: uppercase;
+}
+
+.lib-go {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: #1f1f1f;
+  border: 1px solid var(--s-line);
+  border-radius: 50%;
+  transition: background .2s, border-color .2s;
+}
+
+.lib-go svg { width: 14px; height: 14px; fill: var(--acc); stroke: var(--acc); stroke-width: 2; stroke-linejoin: round; }
+.lib-tile:hover .lib-go { background: var(--acc-soft); border-color: var(--acc-line); }
+
+/* Ideas de comidas: casillas para completar */
+.lib-tile.add { justify-content: space-between; border-style: dashed; border-color: var(--acc-line); background: transparent; }
+.lib-tile.add:hover { background: var(--acc-soft); }
+.lib-tile.add .lib-name { font-size: 1.25rem; }
+
+.lib-plus {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--acc-soft);
+  border: 1px solid var(--acc-line);
+  color: var(--acc);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ---------- Volver ---------- */
+.btn-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 12px;
+  padding: 8px 16px 8px 10px;
+  background: var(--s-surface);
+  border: 1px solid var(--s-line);
+  border-radius: 999px;
+  color: var(--s-text);
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+
+.btn-volver:hover { border-color: #5a5a5a; }
+
+.btn-volver svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Tarjetas de las vistas secundarias ---------- */
+.scroll-container { max-width: none; margin: 0; }
+
+.media-card,
+.semana-card {
+  margin-bottom: 12px;
+  padding: 16px;
+  background: var(--s-surface);
+  border: 1px solid var(--s-line);
+  border-radius: 20px;
+}
+
+/* Video de un grupo muscular */
+.media-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+.media-top b {
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--s-text);
+}
+
+.media-top .tag {
+  padding: 5px 12px;
+  border: 1px solid var(--acc-line);
+  border-radius: 999px;
+  background: var(--acc-soft);
+  color: var(--acc);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.media-container {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--s-line);
+  border-radius: 14px;
+  background: radial-gradient(90% 90% at 80% 0%, #262626 0%, transparent 70%), #0b0b0b;
+}
+
+.media-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  color: var(--s-muted);
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.media-placeholder .play {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid var(--acc-line);
+  border-radius: 50%;
+  background: var(--acc-soft);
+}
+
+.media-placeholder .play svg { width: 22px; height: 22px; margin-left: 2px; fill: var(--acc); stroke: var(--acc); stroke-width: 2; stroke-linejoin: round; }
+.media-desc { margin-top: 12px; color: #bdbdbd; font-size: .9rem; line-height: 1.5; }
+
+/* Semana completa — entrenamiento */
+.semana-head { display: flex; flex-direction: column; gap: 3px; margin-bottom: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--s-line); }
+
+.semana-dia {
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--s-text);
+}
+
+.semana-enfoque { color: var(--acc); font-size: .82rem; font-weight: 600; }
+
+.resumen-lista { list-style: none; }
+
+.resumen-ejercicio-item {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #222;
+  font-size: .9rem;
+}
+
+.resumen-ejercicio-item:last-child { padding-bottom: 0; border-bottom: 0; }
+
+.resumen-num {
+  min-width: 1.5em;
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #595959;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumen-nombre { flex: 1; min-width: 0; color: #dcdcdc; }
+.resumen-series { color: var(--acc); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.resumen-vacio { padding: 10px 0 0; color: var(--s-muted); font-size: .85rem; }
+
+/* ---------- Nutrición: plato del día ---------- */
+.comida-card {
+  overflow: hidden;
+  background: var(--s-surface);
+  border: 1px solid var(--s-line);
+  border-radius: 22px;
+}
+
+/* Foto a pantalla ancha; si no hay foto se ve el plato dibujado */
+.comida-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23454545' stroke-width='.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3C/svg%3E") center 38% / 96px no-repeat,
+    radial-gradient(90% 80% at 85% 5%, #2a2a2a 0%, transparent 70%),
+    #121212;
+}
+
+.comida-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--foto-filtro, none);
+}
+
+.comida-img:not([src]) { display: none; }
+
+.comida-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(10, 10, 10, .94) 0%, rgba(10, 10, 10, .55) 36%, transparent 70%);
+}
+
+.comida-dia {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  background: rgba(13, 13, 13, .62);
+  -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 999px;
+  color: var(--s-text);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.comida-dia::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--acc); }
+
+.comida-title {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.2rem, 10vw, 3rem);
+  line-height: .93;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .5);
+}
+
+.comida-body { display: flex; flex-direction: column; gap: 22px; padding: 20px 16px 16px; }
+
+.comida-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--s-muted);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.comida-label .n {
+  padding: 1px 8px;
+  border: 1px solid var(--acc-line);
+  border-radius: 999px;
+  background: var(--acc-soft);
+  color: var(--acc);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.comida-lista { list-style: none; margin: 0; padding: 0; }
+
+.comida-lista li {
+  position: relative;
+  padding: 11px 0 11px 22px;
+  border-bottom: 1px solid #232323;
+  color: #e4e4e4;
+  font-size: .95rem;
+  line-height: 1.4;
+}
+
+.comida-lista li:last-child { border-bottom: 0; }
+
+.comida-lista li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 19px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acc);
+}
+
+.comida-prep { padding: 14px 16px 16px; background: var(--s-raise); border: 1px solid var(--s-line); border-radius: 16px; }
+.comida-prep .comida-label { margin-bottom: 6px; }
+.comida-text { color: #c4c4c4; font-size: .95rem; line-height: 1.6; }
+
+/* Semana completa — nutrición */
+.semana-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+
+.semana-thumb {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  border: 1px solid var(--s-line);
+  border-radius: 16px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23454545' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3C/svg%3E") center / 44px no-repeat,
+    #181818;
+}
+
+.thumb-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--foto-filtro, none); }
+.semana-titulo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#sec-nutricion .semana-dia { color: var(--acc); font-family: inherit; font-size: .72rem; font-weight: 700; letter-spacing: .14em; }
+
+.semana-plato {
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  line-height: .98;
+  text-transform: uppercase;
+  color: var(--s-text);
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+
+.chips li {
+  padding: 5px 11px;
+  background: var(--s-raise);
+  border: 1px solid var(--s-line);
+  border-radius: 999px;
+  color: #d4d4d4;
+  font-size: .78rem;
+  line-height: 1.3;
+}
+
+.semana-card .comida-text { font-size: .88rem; line-height: 1.55; color: #b4b4b4; }
+
+/* ---------- Escritorio ---------- */
+@media (min-width: 720px) {
+  .days-bar { gap: 8px; }
+  .day-btn { padding: 12px 0 10px; }
+  .lib-grid { grid-template-columns: repeat(3, 1fr); }
+  #sec-nutricion .lib-grid { grid-template-columns: repeat(4, 1fr); }
+
+  .comida-card { display: grid; grid-template-columns: 1fr 1.1fr; }
+  .comida-media { aspect-ratio: auto; min-height: 380px; }
+  .comida-body { padding: 24px 22px 22px; }
+}
+
+/* ---------- Formularios de edición: hoja inferior ---------- */
+#editModal,
+#editNutriModal {
+  z-index: 9999;
+  align-items: flex-end;
+  -webkit-backdrop-filter: blur(4px);
+          backdrop-filter: blur(4px);
+}
+
+#editModal { --acc: #ff3b30; --acc-ink: #ffffff; }
+#editNutriModal { --acc: #34c759; --acc-ink: #06130a; }
+
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  max-height: 92svh;
+  overflow-y: auto;
+  padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  animation: sheetUp .28s ease;
+}
+
+@keyframes sheetUp { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.sheet-grip { width: 40px; height: 4px; margin: 0 auto 16px; border-radius: 4px; background: #3a3a3a; }
+
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+
+.sheet-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--acc);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.sheet-head h2 {
+  font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: .95;
+  text-transform: uppercase;
+  color: #f2f2f2;
+}
+
+.sheet-close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: #1f1f1f;
+  border: 1px solid #2a2a2a;
+  border-radius: 50%;
+  color: #bbb;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.sheet-close:hover { color: #fff; border-color: #5a5a5a; }
+
+.sheet-form { display: flex; flex-direction: column; gap: 14px; }
+
+.field { display: flex; flex-direction: column; gap: 7px; }
+
+.field > span {
+  color: #9a9a9a;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.field input,
+.field textarea {
+  -webkit-appearance: none;
+          appearance: none;
+  width: 100%;
+  padding: 14px 16px;
+  background: #181818;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  outline: none;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;            /* 16px: evita el zoom automático en iPhone */
+  line-height: 1.45;
+  transition: border-color .2s, background .2s;
+}
+
+.field textarea { resize: vertical; }
+.field input::placeholder,
+.field textarea::placeholder { color: #666; }
+.field input:focus,
+.field textarea:focus { border-color: var(--acc); background: #1b1b1b; }
+.field input[type="file"] { padding: 12px; border-style: dashed; color: #aaa; font-size: .9rem; }
+
+.sheet-submit {
+  height: 54px;
+  margin-top: 6px;
+  background: var(--acc);
+  border: 1px solid var(--acc);
+  border-radius: 999px;
+  color: var(--acc-ink);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .2s;
+}
+
+.sheet-submit:hover { opacity: .9; }
+
+@media (min-width: 720px) {
+  #editModal,
+  #editNutriModal { align-items: center; }
+  .sheet { padding: 22px 26px 26px; border-bottom: 1px solid #2a2a2a; border-radius: 24px; }
+  .sheet-grip { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-btn, .ejercicio-item, .ejercicio-arrow, .ejercicio-body, .lib-tile, .btn-ver-completo svg, .sheet { transition: none; animation: none; }
 }
