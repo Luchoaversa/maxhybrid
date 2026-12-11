@@ -173,6 +173,14 @@ const ERRORES = {
 function escaparHTML(value = '') {
   return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
+/* ---------- Helpers de presentación ---------- */
+const NOMBRES_DIA = { lun: 'Lunes', mar: 'Martes', mie: 'Miércoles', jue: 'Jueves', vie: 'Viernes', sab: 'Sábado', dom: 'Domingo' };
+const limpiarDia = (t = '') => String(t).replace(/[\[\]]/g, '').trim();                      // "[ LUN ]" -> "LUN"
+const limpiarEnfoque = (t = '') => String(t).replace(/^\s*enfoque:\s*/i, '').trim();          // "Enfoque: X" -> "X"
+const limpiarNombre = (t = '') => String(t).replace(/^\s*\d+\s*[.)]\s+/, '').trim();          // "1. Sentadilla" -> "Sentadilla"
+const formatearSeries = (t = '') => String(t).trim().replace(/(\d)\s*[xX]\s*(\d)/g, '$1×$2'); // "4x8" -> "4×8"
+const numero = n => String(n).padStart(2, '0');
+const ICONO_CHEVRON = '<svg class="ejercicio-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 // Marca en qué paso falló una operación, para poder diagnosticar errores desde el celular.
 async function paso(nombre, promesa) {
   try { return await promesa; }
@@ -402,9 +410,9 @@ function inicializarInterfaz() {
   }));
   const muscleView = document.querySelector('.view-muscle-videos'), singleViewTraining = document.querySelector('#sec-entrenamiento .view-single');
   const muscleTitle = document.getElementById('muscleTitle');
-  document.querySelectorAll('#sec-entrenamiento .idea-square-card').forEach(card => card.addEventListener('click', () => {
+  document.querySelectorAll('#sec-entrenamiento [data-muscle]').forEach(card => card.addEventListener('click', () => {
     const muscle = card.getAttribute('data-muscle');
-    if (muscle && muscleTitle && muscleView && singleViewTraining) { muscleTitle.textContent = `EJERCICIOS DE ${muscle.toUpperCase()}`; singleViewTraining.classList.add('hidden'); muscleView.classList.remove('hidden'); }
+    if (muscle && muscleTitle && muscleView && singleViewTraining) { muscleTitle.textContent = muscle; singleViewTraining.classList.add('hidden'); muscleView.classList.remove('hidden'); }
   }));
   document.getElementById('btnVolverMusculo')?.addEventListener('click', () => { muscleView?.classList.add('hidden'); singleViewTraining?.classList.remove('hidden'); });
 
@@ -491,12 +499,25 @@ function inicializarInterfaz() {
   const elEntrenDia = document.getElementById('entrenamientoDiaTitulo'), elEntrenEnfoque = document.getElementById('entrenamientoEnfoque'), elEntrenLista = document.getElementById('entrenamientoListaEjercicios'), elEntrenScrollSemanal = document.getElementById('entrenamientoScrollSemanal');
   window.cargarDiaEntrenamiento = async diaKey => {
     currentDayEntrenamiento = diaKey; const data = currentTraining?.[diaKey]; if (!data || !elEntrenLista) return;
-    if (elEntrenDia) elEntrenDia.textContent = data.dia; if (elEntrenEnfoque) elEntrenEnfoque.textContent = data.enfoque; elEntrenLista.innerHTML = '';
+    if (elEntrenDia) elEntrenDia.textContent = NOMBRES_DIA[diaKey] || limpiarDia(data.dia);
+    if (elEntrenEnfoque) elEntrenEnfoque.textContent = limpiarEnfoque(data.enfoque);
+    const elCount = document.getElementById('entrenamientoCount');
+    if (elCount) { const n = data.ejercicios.length; elCount.textContent = `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}`; }
+    elEntrenLista.innerHTML = '';
     data.ejercicios.forEach((ej, idx) => {
       const div = document.createElement('div'); div.className = 'ejercicio-item';
-      const videoHTML = videoEmbedHTML(ej.videoUrl) || '<div style="background:#1a1a1a;padding:15px;text-align:center;color:#888;font-size:.8rem;border-radius:6px;margin-bottom:8px">Sin video cargado.</div>';
-      div.innerHTML = `<div class="ejercicio-header"><div class="ejercicio-info-main"><span class="ejercicio-nombre">${escaparHTML(ej.nombre)}</span><span class="ejercicio-series">${escaparHTML(ej.series)}</span></div><span class="ejercicio-arrow">▼</span></div><div class="ejercicio-body">${videoHTML}<p class="ejercicio-ejecucion"><strong>Técnica:</strong> ${escaparHTML(ej.ejecucion)}</p><div class="admin-edit-tools"><button class="admin-pencil-btn" data-edit="${idx}">✏️ Editar Ejercicio / Video</button><button class="admin-trash-btn" data-delete="${idx}">🗑️ Eliminar</button></div></div>`;
-      div.querySelector('.ejercicio-header').addEventListener('click', () => { const active = div.classList.contains('active'); elEntrenLista.querySelectorAll('.ejercicio-item.active').forEach(item => item.classList.remove('active')); if (!active) div.classList.add('active'); });
+      const videoHTML = videoEmbedHTML(ej.videoUrl) || '<div class="video-vacio">Sin video cargado.</div>';
+      const series = formatearSeries(ej.series);
+      const chip = series && series !== '-' ? `<span class="ejercicio-series">${escaparHTML(series)}</span>` : '';
+      div.innerHTML = `<div class="ejercicio-header" role="button" tabindex="0" aria-expanded="false"><span class="ejercicio-num">${numero(idx + 1)}</span><span class="ejercicio-nombre">${escaparHTML(limpiarNombre(ej.nombre))}</span>${chip}${ICONO_CHEVRON}</div><div class="ejercicio-body"><div class="ejercicio-body-inner">${videoHTML}<p class="ejercicio-ejecucion"><span class="ejercicio-tag">Técnica</span>${escaparHTML(ej.ejecucion)}</p><div class="admin-edit-tools"><button type="button" class="admin-pencil-btn" data-edit="${idx}">Editar ejercicio / video</button><button type="button" class="admin-trash-btn" data-delete="${idx}">Eliminar</button></div></div></div>`;
+      const header = div.querySelector('.ejercicio-header');
+      const alternar = () => {
+        const active = div.classList.contains('active');
+        elEntrenLista.querySelectorAll('.ejercicio-item.active').forEach(item => { item.classList.remove('active'); item.querySelector('.ejercicio-header')?.setAttribute('aria-expanded', 'false'); });
+        if (!active) { div.classList.add('active'); header.setAttribute('aria-expanded', 'true'); }
+      };
+      header.addEventListener('click', alternar);
+      header.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); } });
       div.querySelector('[data-edit]')?.addEventListener('click', () => window.editarEjercicio(diaKey, idx));
       div.querySelector('[data-delete]')?.addEventListener('click', () => window.eliminarEjercicio(diaKey, idx));
       elEntrenLista.appendChild(div);
@@ -504,10 +525,13 @@ function inicializarInterfaz() {
   };
   window.cargarResumenSemanalEntrenamiento = () => {
     if (!elEntrenScrollSemanal || !currentTraining) return; elEntrenScrollSemanal.innerHTML = '';
-    DIAS.map(k => currentTraining[k]).filter(Boolean).forEach(d => {
-      const card = document.createElement('div'); card.className = 'card entrenamiento mb';
-      const items = d.ejercicios.length ? d.ejercicios.map(e => `<div class="resumen-ejercicio-item"><span class="resumen-nombre">${escaparHTML(e.nombre)}</span><span class="resumen-series">${escaparHTML(e.series)}</span></div>`).join('') : '<p style="color:#888;font-size:.8rem">Sin ejercicios</p>';
-      card.innerHTML = `<div class="card-header"><h2>${escaparHTML(d.dia)}</h2><span class="accent">${escaparHTML(d.enfoque)}</span></div><div>${items}</div>`;
+    DIAS.filter(k => currentTraining[k]).forEach(k => {
+      const d = currentTraining[k];
+      const card = document.createElement('article'); card.className = 'semana-card';
+      const items = d.ejercicios.length
+        ? d.ejercicios.map((e, i) => { const s = formatearSeries(e.series); return `<li class="resumen-ejercicio-item"><span class="resumen-num">${numero(i + 1)}</span><span class="resumen-nombre">${escaparHTML(limpiarNombre(e.nombre))}</span>${s && s !== '-' ? `<span class="resumen-series">${escaparHTML(s)}</span>` : ''}</li>`; }).join('')
+        : '<li class="resumen-vacio">Sin ejercicios</li>';
+      card.innerHTML = `<header class="semana-head"><span class="semana-dia">${escaparHTML(NOMBRES_DIA[k] || limpiarDia(d.dia))}</span><span class="semana-enfoque">${escaparHTML(limpiarEnfoque(d.enfoque))}</span></header><ol class="resumen-lista">${items}</ol>`;
       elEntrenScrollSemanal.appendChild(card);
     });
   };
@@ -518,18 +542,21 @@ function inicializarInterfaz() {
   const elDiaTitulo = document.getElementById('nutricionDiaTitulo'), elPlatoTitulo = document.getElementById('nutricionPlatoTitulo'), elImg = document.getElementById('nutricionImg'), elIngredientes = document.getElementById('nutricionIngredientes'), elPreparacion = document.getElementById('nutricionPreparacion');
   window.cargarDiaNutricion = async diaKey => {
     currentDayNutricion = diaKey; const data = currentNutrition?.[diaKey]; if (!data) return;
-    if (elDiaTitulo) elDiaTitulo.textContent = data.dia; if (elPlatoTitulo) elPlatoTitulo.textContent = data.titulo;
+    if (elDiaTitulo) elDiaTitulo.textContent = NOMBRES_DIA[diaKey] || limpiarDia(data.dia); if (elPlatoTitulo) elPlatoTitulo.textContent = data.titulo;
     if (elImg) { const src = data.imgKey ? await obtenerURLArchivo(data.imgKey) : ''; elImg.src = src; elImg.style.display = src ? 'block' : 'none'; elImg.alt = data.titulo; }
     if (elPreparacion) elPreparacion.textContent = data.preparacion;
+    const elCount = document.getElementById('nutricionCount'); if (elCount) elCount.textContent = (data.ingredientes || []).length;
     if (elIngredientes) { elIngredientes.innerHTML = ''; (data.ingredientes || []).forEach(item => { const li = document.createElement('li'); li.textContent = item; elIngredientes.appendChild(li); }); }
   };
   window.cargarResumenSemanalNutricion = async () => {
     const wrap = document.getElementById('nutricionScrollSemanal'); if (!wrap || !currentNutrition) return; wrap.innerHTML = '';
-    for (const d of DIAS.map(k => currentNutrition[k]).filter(Boolean)) {
-      const card = document.createElement('div'); card.className = 'card nutricion mb';
+    for (const k of DIAS.filter(k => currentNutrition[k])) {
+      const d = currentNutrition[k];
+      const card = document.createElement('article'); card.className = 'semana-card';
       const src = d.imgKey ? await obtenerURLArchivo(d.imgKey) : '';
-      const img = src ? `<img src="${src}" alt="${escaparHTML(d.titulo)}" class="comida-img">` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:.7rem;color:#666;text-align:center">Sin foto</div>';
-      card.innerHTML = `<div class="card-header"><h2>${escaparHTML(d.dia)}</h2><span class="accent">${escaparHTML(d.titulo)}</span></div><div class="comida-item-horizontal"><div class="comida-img-box">${img}</div><div class="comida-info"><div class="comida-seccion"><strong>Ingredientes:</strong><ul class="comida-lista">${(d.ingredientes || []).map(i => `<li>${escaparHTML(i)}</li>`).join('')}</ul></div><div class="comida-seccion"><strong>Preparación:</strong><p class="comida-text">${escaparHTML(d.preparacion)}</p></div></div></div>`;
+      const img = src ? `<img src="${src}" alt="${escaparHTML(d.titulo)}" class="thumb-img">` : '';
+      const chips = (d.ingredientes || []).map(i => `<li>${escaparHTML(i)}</li>`).join('');
+      card.innerHTML = `<div class="semana-row"><div class="semana-thumb">${img}</div><div class="semana-titulo"><span class="semana-dia">${escaparHTML(NOMBRES_DIA[k] || limpiarDia(d.dia))}</span><h3 class="semana-plato">${escaparHTML(d.titulo)}</h3></div></div>${chips ? `<ul class="chips">${chips}</ul>` : ''}<p class="comida-text">${escaparHTML(d.preparacion)}</p>`;
       wrap.appendChild(card);
     }
   };
