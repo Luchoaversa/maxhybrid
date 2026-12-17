@@ -178,6 +178,9 @@ let currentUser = null;
 let currentProfile = null;
 let currentTargetUserId = null;
 let currentTargetEmail = null;
+let currentTargetName = '';
+let adminUsuarios = [];
+let guardadoPendiente = Promise.resolve();
 let currentTraining = null;
 let currentNutrition = null;
 let currentDayEntrenamiento = 'lun';
@@ -235,6 +238,7 @@ function verificarAdmin() {
   const adminMenu = document.getElementById('adminMenuItem');
   if (panel) panel.hidden = !isAdmin;
   if (adminMenu) adminMenu.hidden = !isAdmin;
+  const bar = document.getElementById('adminBar'); if (bar) bar.hidden = !isAdmin;
   const editNutri = document.getElementById('btnEditarNutricionDirecto');
   if (editNutri) editNutri.style.display = isAdmin ? '' : 'none';
 }
@@ -290,17 +294,25 @@ async function obtenerURLArchivo(key) {
 }
 
 /* ---------- DATOS ---------- */
+function estadoGuardado(estado) {
+  const el = document.getElementById('abStatus'); if (!el) return;
+  el.dataset.state = estado;
+  el.textContent = { saving: 'Guardando…', saved: 'Guardado', error: 'Error · reintentar' }[estado];
+}
 async function guardarBaseDatosNube() {
   if (!currentTargetUserId) throw new Error('No hay un plan de usuario seleccionado.');
-  await db.collection('user_plans').doc(currentTargetUserId).set({
-    training: currentTraining,
-    nutrition: currentNutrition,
-    updated_at: firebase.firestore.FieldValue.serverTimestamp()
-  });
+  // Se toma una "foto" del plan y del alumno en el momento de guardar: si cambiás de alumno mientras guarda, no se mezcla nada.
+  const uid = currentTargetUserId, training = currentTraining, nutrition = currentNutrition;
+  estadoGuardado('saving');
+  const p = db.collection('user_plans').doc(uid).set({ training, nutrition, updated_at: firebase.firestore.FieldValue.serverTimestamp() });
+  guardadoPendiente = p.catch(() => {});
+  try { await p; if (uid === currentTargetUserId) estadoGuardado('saved'); }
+  catch (e) { estadoGuardado('error'); throw e; }
 }
-async function cargarPlanUsuario(userId, email) {
+async function cargarPlanUsuario(userId, email, nombre) {
   currentTargetUserId = userId;
   currentTargetEmail = email;
+  currentTargetName = nombre || (email || '').split('@')[0];
   const snap = await paso('leer plan', db.collection('user_plans').doc(userId).get());
   if (!snap.exists) {
     // Sin plan guardado: se muestra el plan por defecto y NO se escribe nada.
@@ -314,8 +326,8 @@ async function cargarPlanUsuario(userId, email) {
   }
   normalizarEntrenamiento(currentTraining);
   bloquesAbiertos.clear(); diasIniciados.clear();
-  const adminTarget = document.getElementById('adminTargetLabel');
-  if (adminTarget) adminTarget.textContent = currentProfile?.role === 'admin' ? `Editando el plan de: ${email}` : '';
+  estadoGuardado('saved');
+  actualizarUIAdmin();
   await refrescarPlanes();
 }
 async function refrescarPlanes() {
@@ -343,33 +355,99 @@ async function cargarPerfilYAplicacion(authUser) {
   document.querySelectorAll('.app-section').forEach(s => s.classList.remove('active'));
   document.getElementById('sec-inicio')?.classList.add('active');
   if (currentProfile.role === 'admin') await cargarListaUsuarios();
-  await cargarPlanUsuario(authUser.uid, authUser.email);
+  await cargarPlanUsuario(authUser.uid, authUser.email, '');
   await cargarContenidoGeneral();
+}
+/* ---------- ADMIN: alumnos, barra fija y hoja de selección ---------- */
+const iniciales = t => (t || '?').trim().split(/[\s._@-]+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
+let toastTimer;
+function mostrarToast(msg) {
+  const t = document.getElementById('toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function actualizarUIAdmin() {
+  if (currentProfile?.role !== 'admin') return;
+  const propio = currentTargetUserId === currentUser?.uid;
+  const nombre = propio ? 'Mi plan' : currentTargetName;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('abName', nombre); set('abAvatar', propio ? 'YO' : iniciales(currentTargetName));
+  set('admCurName', nombre); set('admCurAvatar', propio ? 'YO' : iniciales(currentTargetName));
+  set('admCurEmail', propio ? (currentUser?.email || '') : (currentTargetEmail || ''));
+  document.querySelectorAll('.adm-user').forEach(el => el.classList.toggle('selected', el.dataset.uid === currentTargetUserId));
+}
+function renderUsuarios(wrap, filtro = '') {
+  if (!wrap) return;
+  const q = filtro.trim().toLowerCase();
+  const items = [{ id: currentUser.uid, email: currentUser.email, display_name: 'Mi plan', propio: true },
+    ...adminUsuarios].filter(u => !q || `${u.display_name || ''} ${u.email || ''}`.toLowerCase().includes(q));
+  wrap.innerHTML = '';
+  if (!items.length) { const p = document.createElement('p'); p.className = 'adm-empty'; p.textContent = q ? 'No hay alumnos que coincidan.' : 'Todavía no hay alumnos registrados.'; wrap.appendChild(p); return; }
+  items.forEach(u => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'adm-user'; btn.dataset.uid = u.id;
+    if (u.id === currentTargetUserId) btn.classList.add('selected');
+    const av = document.createElement('span'); av.className = 'adm-avatar'; av.textContent = u.propio ? 'YO' : iniciales(u.display_name || u.email);
+    const info = document.createElement('span'); info.className = 'adm-user-info';
+    const n = document.createElement('b'); n.textContent = u.display_name || (u.email || '').split('@')[0];
+    const m = document.createElement('small'); m.textContent = u.email || '';
+    info.append(n, m);
+    const ok = document.createElement('span'); ok.className = 'adm-check'; ok.textContent = '✓';
+    btn.append(av, info, ok);
+    btn.addEventListener('click', () => seleccionarUsuario(u));
+    wrap.appendChild(btn);
+  });
+}
+function renderTodasLasListas() {
+  renderUsuarios(document.getElementById('adminUsersList'), document.getElementById('adminSearch')?.value || '');
+  renderUsuarios(document.getElementById('uSheetList'), document.getElementById('uSheetSearch')?.value || '');
+}
+async function seleccionarUsuario(u) {
+  if (u.id === currentTargetUserId) { cerrarHojaUsuarios(); return; }
+  try {
+    await guardadoPendiente; // si hay algo guardándose, se espera antes de cambiar
+    await cargarPlanUsuario(u.id, u.email, u.propio ? '' : (u.display_name || (u.email || '').split('@')[0]));
+    cerrarHojaUsuarios();
+    mostrarToast(u.propio ? 'Volviste a tu plan' : `Editando a ${currentTargetName}`);
+  } catch (e) { informar(e); }
+}
+function abrirHojaUsuarios() {
+  document.getElementById('uSheet')?.classList.add('open');
+  document.getElementById('uSheetOverlay')?.classList.add('open');
+  const i = document.getElementById('uSheetSearch'); if (i) i.value = '';
+  renderTodasLasListas();
+}
+function cerrarHojaUsuarios() {
+  document.getElementById('uSheet')?.classList.remove('open');
+  document.getElementById('uSheetOverlay')?.classList.remove('open');
 }
 async function cargarListaUsuarios() {
   const wrap = document.getElementById('adminUsersList');
   if (!wrap) return;
-  wrap.innerHTML = '<p style="color:#aaa">Cargando usuarios…</p>';
+  wrap.innerHTML = '<p class="adm-empty">Cargando alumnos…</p>';
   let snap;
   try { snap = await paso('listar usuarios', db.collection('profiles').orderBy('email').get()); }
-  catch (error) { wrap.innerHTML = '<p>No se pudieron cargar los usuarios.</p>'; throw error; }
-  const usuarios = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(u => u.role !== 'admin');
-  wrap.innerHTML = '';
-  usuarios.forEach(u => {
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'admin-user-btn';
-    btn.textContent = `${u.display_name || u.email} — ${u.email}`;
-    btn.addEventListener('click', async () => {
-      try {
-        await guardarBaseDatosNube();
-        await cargarPlanUsuario(u.id, u.email);
-        wrap.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-      } catch (e) { informar(e); }
-    });
-    wrap.appendChild(btn);
+  catch (error) { wrap.innerHTML = '<p class="adm-empty">No se pudieron cargar los alumnos.</p>'; throw error; }
+  adminUsuarios = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(u => u.role !== 'admin');
+  renderTodasLasListas();
+  actualizarUIAdmin();
+}
+function iniciarControlesAdmin() {
+  document.getElementById('adminSearch')?.addEventListener('input', e => renderUsuarios(document.getElementById('adminUsersList'), e.target.value));
+  document.getElementById('uSheetSearch')?.addEventListener('input', e => renderUsuarios(document.getElementById('uSheetList'), e.target.value));
+  document.getElementById('adminRefreshUsers')?.addEventListener('click', () => cargarListaUsuarios().then(() => mostrarToast('Lista actualizada')).catch(informar));
+  ['abSwitch', 'abWho'].forEach(id => document.getElementById(id)?.addEventListener('click', abrirHojaUsuarios));
+  document.getElementById('uSheetClose')?.addEventListener('click', cerrarHojaUsuarios);
+  document.getElementById('uSheetOverlay')?.addEventListener('click', cerrarHojaUsuarios);
+  document.getElementById('abStatus')?.addEventListener('click', e => {
+    if (e.currentTarget.dataset.state === 'error') guardarBaseDatosNube().catch(informar);
   });
-  if (!usuarios.length) wrap.innerHTML = '<p style="color:#aaa">Todavía no hay usuarios registrados.</p>';
+  document.querySelectorAll('.adm-go').forEach(b => b.addEventListener('click', () => {
+    document.querySelector(`.menu-item[data-target="${b.dataset.goto}"]`)?.click();
+  }));
+  // la barra queda justo debajo de la barra superior, sea cual sea su alto
+  const ajustar = () => document.documentElement.style.setProperty('--topbar-h', (document.querySelector('.top-bar')?.offsetHeight || 56) + 'px');
+  ajustar(); window.addEventListener('resize', ajustar);
 }
 function exigirAdmin() {
   if (currentProfile?.role !== 'admin') throw new Error('Esta acción está reservada al administrador.');
@@ -713,8 +791,7 @@ function inicializarInterfaz() {
   };
   nutritionButtons.forEach(btn => btn.addEventListener('click', () => { nutritionButtons.forEach(b => b.classList.remove('active')); btn.classList.add('active'); window.cargarDiaNutricion(btn.getAttribute('data-day')); }));
 
-  document.getElementById('adminRefreshUsers')?.addEventListener('click', () => cargarListaUsuarios().catch(informar));
-  document.getElementById('adminSavePlan')?.addEventListener('click', async () => { try { exigirAdmin(); await guardarBaseDatosNube(); alert(`Plan guardado para ${currentTargetEmail}.`); } catch (err) { informar(err); } });
+  iniciarControlesAdmin();
 
   inicializarContenidoGeneral();
 }
