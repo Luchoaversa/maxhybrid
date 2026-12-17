@@ -503,6 +503,22 @@ function inicializarInterfaz() {
   openMenu?.addEventListener('click', () => { sidebar.classList.add('open'); overlay.classList.add('active'); });
   const cerrarMenu = () => { sidebar.classList.remove('open'); overlay.classList.remove('active'); };
   closeMenu?.addEventListener('click', cerrarMenu); overlay?.addEventListener('click', cerrarMenu);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenu(); });
+  // Marca en el menú la sección visible y muestra el nombre del usuario.
+  const sincronizarMenu = () => {
+    menuItems.forEach(i => {
+      if (document.getElementById(i.dataset.target)?.classList.contains('active')) i.setAttribute('aria-current', 'page');
+      else i.removeAttribute('aria-current');
+    });
+    const nombre = (document.getElementById('userDisplayName')?.textContent || 'Atleta').trim().toLowerCase();
+    document.getElementById('smName').textContent = nombre;
+    document.getElementById('smAvatar').textContent = iniciales(nombre);
+  };
+  const observador = new MutationObserver(sincronizarMenu);
+  sections.forEach(s => observador.observe(s, { attributes: true, attributeFilter: ['class'] }));
+  const elNombre = document.getElementById('userDisplayName');
+  if (elNombre) observador.observe(elNombre, { childList: true });
+  sincronizarMenu();
   menuItems.forEach(item => {
     if (item.id === 'logoutBtn') return;
     item.addEventListener('click', e => {
