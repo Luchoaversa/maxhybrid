@@ -1062,8 +1062,8 @@ async function iniciarAplicacion() {
   const authScreen = document.getElementById('auth-screen');
   if (!firebaseReady) { authScreen.style.display = 'flex'; return; }
   authScreen.style.display = 'none'; // evita el parpadeo del login si ya hay sesión
-  // La sesión dura solo mientras la pestaña/ventana esté abierta: al cerrarla, se cierra la sesión.
-  try { await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); }
+  // La sesión queda guardada en el dispositivo hasta tocar "Cerrar sesión".
+  try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); }
   catch (e) { console.warn('No se pudo fijar la persistencia de sesión', e); }
   auth.onAuthStateChanged(async user => {
     if (user) {
