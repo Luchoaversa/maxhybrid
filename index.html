@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -50,6 +50,31 @@
     <div class="brand">MAX HYBRID</div>
   </header>
 
+  <!-- BARRA DE EDICIÓN (solo admin): visible en todas las pestañas -->
+  <div class="admin-bar" id="adminBar" hidden>
+    <span class="ab-avatar" id="abAvatar">M</span>
+    <button type="button" class="ab-who" id="abWho" aria-label="Cambiar de alumno">
+      <small>EDITANDO</small>
+      <b id="abName">Mi plan</b>
+    </button>
+    <button type="button" class="ab-status" id="abStatus" data-state="saved" aria-live="polite">Guardado</button>
+    <button type="button" class="ab-switch" id="abSwitch">Cambiar</button>
+  </div>
+
+  <!-- HOJA PARA ELEGIR ALUMNO (desde cualquier pestaña) -->
+  <div class="usheet-overlay" id="uSheetOverlay"></div>
+  <div class="usheet" id="uSheet" role="dialog" aria-label="Elegir alumno">
+    <div class="usheet-grab"></div>
+    <div class="usheet-head"><b>Elegir alumno</b><button type="button" id="uSheetClose" aria-label="Cerrar">✕</button></div>
+    <div class="adm-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input type="search" id="uSheetSearch" placeholder="Buscar alumno" autocomplete="off" aria-label="Buscar alumno">
+    </div>
+    <div id="uSheetList" class="adm-users"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
   <!-- OVERLAY DETRÁS DEL MENÚ -->
   <div class="overlay" id="overlay"></div>
 
@@ -72,13 +97,31 @@
   <main class="main-content">
     <!-- Panel administrativo: solo visible para cuentas con role=admin -->
     <section id="adminPanel" class="app-section admin-panel" hidden>
-      <div class="card">
-        <div class="card-header"><h2>ADMINISTRACIÓN <span class="accent">MAX HYBRID</span></h2></div>
-        <p class="admin-help">Elegí un usuario para editar exclusivamente su rutina y su plan nutricional.</p>
-        <div class="admin-actions"><button type="button" id="adminRefreshUsers">ACTUALIZAR USUARIOS</button><button type="button" id="adminSavePlan">GUARDAR PLAN DEL USUARIO</button></div>
-        <div id="adminUsersList" class="admin-users-list"></div>
-        <p id="adminTargetLabel" class="admin-target-label"></p>
+      <div class="adm-head">
+        <span class="adm-eyebrow">PANEL</span>
+        <h2>ADMINIS<span class="accent">TRACIÓN</span></h2>
+        <p>Elegí un alumno y editá su plan. Los cambios se guardan solos.</p>
       </div>
+
+      <div class="adm-current" id="admCurrent">
+        <div class="adm-avatar" id="admCurAvatar">M</div>
+        <div class="adm-cur-info">
+          <small>EDITANDO</small>
+          <b id="admCurName">Mi plan</b>
+          <span id="admCurEmail"></span>
+        </div>
+        <div class="adm-cur-actions">
+          <button type="button" class="adm-go" data-goto="sec-entrenamiento">Entrenamiento</button>
+          <button type="button" class="adm-go green" data-goto="sec-nutricion">Nutrición</button>
+        </div>
+      </div>
+
+      <div class="adm-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input type="search" id="adminSearch" placeholder="Buscar alumno por nombre o correo" autocomplete="off" aria-label="Buscar alumno">
+        <button type="button" id="adminRefreshUsers" aria-label="Actualizar lista de alumnos">↻</button>
+      </div>
+      <div id="adminUsersList" class="adm-users"></div>
     </section>
 
     <!-- PESTAÑA 1: INICIO -->
@@ -378,10 +421,99 @@
 
     <!-- PESTAÑA 5: INFO MÍ -->
     <section id="sec-info" class="app-section">
-      <div class="card">
-        <div class="card-header"><h2>FOTO / SOBRE MÍ</h2><span>IFBB</span></div>
-        <p>Info del entrenador Max, credenciales y presentación.</p>
-      </div>
+
+      <header class="sec-head">
+        <span class="sec-eyebrow">Info mí</span>
+        <h1 class="sec-title">Quién<br>soy<span class="dot">.</span></h1>
+      </header>
+
+      <!-- Presentación: la foto va en media/max.jpg (si no está, se muestran las iniciales) -->
+      <article class="info-hero">
+        <div class="info-photo">
+          <span class="info-initials" aria-hidden="true">MD</span>
+          <img src="media/max.jpg" alt="Máximo Duarte, entrenador personal" loading="lazy" onerror="this.remove()">
+          <div class="info-photo-shade" aria-hidden="true"></div>
+          <div class="info-photo-text">
+            <span class="info-badge">Entrenador personal</span>
+            <h2>Máximo<br>Duarte</h2>
+          </div>
+        </div>
+        <ul class="info-tags">
+          <li>Entrenamiento híbrido</li>
+          <li>Fuerza</li>
+          <li>Hipertrofia</li>
+          <li>Resistencia</li>
+        </ul>
+      </article>
+
+      <!-- Sobre mí -->
+      <article class="info-card">
+        <p class="info-lead">Hola, mi nombre es <b>Máximo Duarte</b>, entrenador personal y apasionado por el entrenamiento, el rendimiento físico y la mejora continua.</p>
+        <p>Mi filosofía se basa en el <b>entrenamiento híbrido</b>, entendiendo el desarrollo físico como un proceso integral en el que la fuerza, la hipertrofia, la resistencia y la condición física trabajan en conjunto para lograr un cuerpo más fuerte, atlético y funcional.</p>
+        <p>Mi metodología no se limita a un único objetivo. Si bien mi enfoque principal es el entrenamiento híbrido, cada planificación se adapta a las necesidades y metas de cada persona.</p>
+      </article>
+
+      <!-- Objetivos -->
+      <section class="info-block" aria-labelledby="infoObjetivos">
+        <h3 class="info-h" id="infoObjetivos">¿Qué querés lograr?</h3>
+        <ul class="info-goals">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Ganar masa muscular</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Desarrollar fuerza</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>Mejorar tu resistencia</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.2 6 10.2a6 6 0 0 1-12 0C6 10.2 8.5 7.2 12 3z"/></svg>Reducir tu grasa corporal</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>Especializarte en un deporte</li>
+        </ul>
+      </section>
+
+      <blockquote class="info-quote">
+        <p>No todos buscamos lo mismo, por eso cada proceso debe ser diferente.</p>
+        <span>Planificación personalizada, adaptada a tus objetivos, capacidades y nivel de experiencia.</span>
+      </blockquote>
+
+      <!-- Mi enfoque -->
+      <section class="info-block" aria-labelledby="infoEnfoque">
+        <h3 class="info-h" id="infoEnfoque">Mi enfoque</h3>
+        <div class="info-pillars">
+          <div class="pillar"><span class="pillar-n">01</span><div><b>Fuerza</b><p>Desarrollar y mejorar las capacidades físicas.</p></div></div>
+          <div class="pillar"><span class="pillar-n">02</span><div><b>Hipertrofia</b><p>Construir masa muscular de manera progresiva.</p></div></div>
+          <div class="pillar"><span class="pillar-n">03</span><div><b>Resistencia</b><p>Mejorar la capacidad cardiovascular y el rendimiento.</p></div></div>
+          <div class="pillar"><span class="pillar-n">04</span><div><b>Entrenamiento híbrido</b><p>Combinar diferentes disciplinas para lograr un desarrollo físico completo.</p></div></div>
+          <div class="pillar"><span class="pillar-n">05</span><div><b>Progresión y técnica</b><p>Entrenar con planificación, ejecución correcta y objetivos claros.</p></div></div>
+        </div>
+      </section>
+
+      <!-- Formación -->
+      <section class="info-block" aria-labelledby="infoFormacion">
+        <h3 class="info-h" id="infoFormacion">Formación</h3>
+
+        <div class="info-study">
+          <span class="study-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 8l10 5 10-5-10-5zM6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/></svg></span>
+          <div>
+            <b>Licenciatura en Nutrición</b>
+            <small>En curso · alimentación y rendimiento deportivo</small>
+          </div>
+          <span class="study-chip">Cursando</span>
+        </div>
+
+        <p class="info-hint">Tocá un diploma para verlo en grande</p>
+        <div class="diplomas">
+          <button type="button" class="diploma" data-full="media/diploma-ifbb.jpg" aria-label="Ver diploma Personal Trainer Nacional, IFBB Academy Argentina">
+            <img src="media/diploma-ifbb.jpg" alt="Diploma Personal Trainer Nacional, IFBB Academy Argentina, 2026" loading="lazy">
+            <span class="diploma-cap"><b>Personal Trainer Nacional</b><small>IFBB Academy Argentina · 2026</small></span>
+          </button>
+          <button type="button" class="diploma" data-full="media/diploma-iaf.jpg" aria-label="Ver certificado Personal Trainer, International Academy of Fitness">
+            <img src="media/diploma-iaf.jpg" alt="Certificado Personal Trainer, International Academy of Fitness, 2026" loading="lazy">
+            <span class="diploma-cap"><b>Personal Trainer</b><small>International Academy of Fitness · 2026</small></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Cierre -->
+      <article class="info-final">
+        <p>Los resultados no se construyen de un día para otro, sino mediante <b>constancia, disciplina y una buena planificación</b>.</p>
+        <p class="info-final-goal">Mi objetivo es ayudarte a entrenar mejor, superar tus límites y construir una versión más fuerte, saludable y capaz de vos mismo.</p>
+      </article>
+
     </section>
 
   </main>
@@ -542,10 +674,16 @@
     </div>
   </div>
 
+  <!-- VISOR DE DIPLOMAS -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Diploma ampliado">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Cerrar">✕</button>
+    <img id="lightboxImg" alt="">
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
   <script>
     (function () {
       // 1) Botones del inicio: simulan el click del ítem de menú correspondiente.
@@ -611,6 +749,20 @@
         if (dd) dd.textContent = f.getDate();
         if (i === dow) b.classList.add('hoy');
       });
+
+      // 5) Info mí: visor de diplomas (tocar para ampliar, tocar de nuevo o Esc para cerrar).
+      var lightbox = document.getElementById('lightbox'), lightboxImg = document.getElementById('lightboxImg');
+      function cerrarVisor() { if (lightbox) lightbox.classList.remove('open'); }
+      document.querySelectorAll('.diploma').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var img = btn.querySelector('img');
+          lightboxImg.src = btn.getAttribute('data-full');
+          lightboxImg.alt = img ? img.alt : '';
+          lightbox.classList.add('open');
+        });
+      });
+      if (lightbox) lightbox.addEventListener('click', cerrarVisor);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarVisor(); });
     })();
   </script>
 </body>
