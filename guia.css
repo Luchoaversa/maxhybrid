@@ -1,0 +1,19 @@
+.guia { position: relative; z-index: 3; display: none; width: 240px; margin: 0 auto 28px; text-align: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.guia.con-guia, body.is-admin .guia { display: block; }
+.guia-tapa { display: none; width: 100%; padding: 0; border: 1px solid #444; border-radius: 10px; overflow: hidden; background: #1d1d1d; color: #fff; font: inherit; cursor: pointer; box-shadow: 0 24px 50px #000a; transition: transform .2s; }
+.guia-tapa:hover, .guia-tapa:focus-visible { transform: translateY(-4px); }
+.guia-tapa img { display: block; width: 100%; pointer-events: none; }
+.guia-tapa b { display: block; padding: 12px; }
+.con-guia .guia-tapa { display: block; }
+.guia-admin { display: none; margin-top: 12px; font-size: .9rem; color: #ccc; }
+body.is-admin .guia-admin { display: block; }
+.guia-admin label { cursor: pointer; text-decoration: underline; }
+.guia-admin input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+@media (min-width: 900px) { .guia { position: absolute; right: 64px; top: 50%; transform: translateY(-50%); margin: 0; width: 300px; } }
+.guia-visor { position: fixed; inset: 0; z-index: 9999; overflow-y: auto; background: #0b0b0bf5; padding: 0 12px 40px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.guia-visor[hidden] { display: none; }
+.guia-cerrar { position: sticky; top: 12px; z-index: 2; display: block; margin: 0 0 12px auto; padding: 10px 20px; border: 0; border-radius: 99px; background: #f2f2f2; color: #111; font-weight: 700; cursor: pointer; }
+.guia-hojas { max-width: 800px; margin: auto; color: #fff; text-align: center; }
+.guia-hoja { position: relative; margin-bottom: 16px; background-size: cover; overflow: hidden; }
+.guia-hoja span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font: 700 clamp(16px, 4vw, 34px) sans-serif; color: #80808040; white-space: nowrap; }
+@media print { .guia, .guia-visor { display: none !important; } }
