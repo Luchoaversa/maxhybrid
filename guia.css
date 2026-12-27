@@ -16,4 +16,8 @@ body.is-admin .guia-admin { display: block; }
 .guia-hojas { max-width: 800px; margin: auto; color: #fff; text-align: center; }
 .guia-hoja { position: relative; margin-bottom: 16px; background-size: cover; overflow: hidden; }
 .guia-hoja span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font: 700 clamp(16px, 4vw, 34px) sans-serif; color: #80808040; white-space: nowrap; }
-@media print { .guia, .guia-visor { display: none !important; } }
+@media print { .guia, .guia-visor { display: none !important; } }/* Celular y tablet: la guía va debajo de los botones, centrada */
+@media (max-width: 899px) {
+  .inicio-hero { flex-direction: column; align-items: stretch; justify-content: flex-end; }
+  .guia { width: min(220px, 70%); margin: 0 auto 28px; flex: none; }
+}
