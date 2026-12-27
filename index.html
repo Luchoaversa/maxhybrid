@@ -13,7 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="guia.css?v=1">
 </head>
 <body>
 
@@ -61,7 +62,7 @@
     <span class="ab-avatar" id="abAvatar">M</span>
     <button type="button" class="ab-who" id="abWho" aria-label="Cambiar de alumno">
       <small>EDITANDO</small>
-      <b id="abName">Mi plan</b>
+      <b id="abName">Elegí un alumno</b>
     </button>
     <button type="button" class="ab-status" id="abStatus" data-state="saved" aria-live="polite">Guardado</button>
     <button type="button" class="ab-switch" id="abSwitch">Cambiar</button>
@@ -116,7 +117,7 @@
         <div class="adm-avatar" id="admCurAvatar">M</div>
         <div class="adm-cur-info">
           <small>EDITANDO</small>
-          <b id="admCurName">Mi plan</b>
+          <b id="admCurName">Elegí un alumno</b>
           <span id="admCurEmail"></span>
         </div>
         <div class="adm-cur-actions">
@@ -149,6 +150,16 @@
               <button type="button" class="inicio-btn ghost" data-goto="sec-nutricion">Ver mi nutrición</button>
             </div>
           </div>
+          <div class="guia" id="guia">
+            <button type="button" class="guia-tapa" id="guiaAbrir">
+              <img id="guiaImg" alt="Portada de la guía" draggable="false">
+              <b>Leer mi guía</b>
+            </button>
+            <div class="guia-admin">
+              <label>Subir o cambiar PDF<input type="file" id="guiaArchivo" accept="application/pdf"></label>
+              <p id="guiaEstado" role="status"></p>
+            </div>
+          </div>
         </div>
 
         <!-- Tarjetas con foto (decorativas): media/fuerza.jpg y media/nutricio.jpg -->
@@ -178,29 +189,21 @@
               <span class="habitos-count" id="habitosCount">0/4</span>
             </div>
             <div class="habitos-bar" aria-hidden="true"><span id="habitosBar"></span></div>
-            <div class="habitos-grid">
-              <button type="button" class="habito" data-habito="agua" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.2 6 10.2a6 6 0 0 1-12 0C6 10.2 8.5 7.2 12 3z"/></svg>
-                <b>Agua</b><small>Hidratate durante el día</small>
-              </button>
-              <button type="button" class="habito" data-habito="sueno" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-                <b>Sueño</b><small>Descansá bien esta noche</small>
-              </button>
-              <button type="button" class="habito" data-habito="proteina" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18c0 5-4 8-9 8s-9-3-9-8zM9 7c0-1.2.9-1.8.9-3M14 7c0-1.2.9-1.8.9-3"/></svg>
-                <b>Comidas</b><small>Seguí tu plan de hoy</small>
-              </button>
-              <button type="button" class="habito" data-habito="entreno" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
-                <b>Entreno</b><small>Cumplí tu rutina</small>
-              </button>
-            </div>
+            <div class="habitos-grid" id="habitosGrid"></div>
+            <button type="button" class="suave ancho admin-only" id="btnAgregarHabito">＋ Agregar hábito</button>
           </section>
 
           <!-- Tip del día: cambia según el día de la semana -->
           <article class="tip">
             <span class="tip-day" id="tipDia" aria-hidden="true">HOY</span>
+            <div class="cal">
+              <div class="cal-head">
+                <button type="button" id="calAnterior" aria-label="Mes anterior">‹</button>
+                <b id="calTitulo" aria-live="polite"></b>
+                <button type="button" id="calSiguiente" aria-label="Mes siguiente">›</button>
+              </div>
+              <div class="cal-grid" id="calGrid"></div>
+            </div>
             <span class="tip-label">Tip del día</span>
             <p class="tip-text" id="tipText">Constancia antes que motivación.</p>
           </article>
@@ -221,6 +224,11 @@
           <h1 class="sec-title">Entrená<span class="dot">.</span></h1>
           <p class="sec-lead">Tu rutina de la semana, día por día.</p>
         </header>
+
+        <div class="sin-alumno-aviso">
+          <p>Elegí un alumno para ver su rutina.</p>
+          <button type="button" class="adm-go" data-elegir-alumno>Elegir alumno</button>
+        </div>
 
         <div class="days-bar" aria-label="Días de la semana">
           <button type="button" class="day-btn active" data-day="lun"><span class="dn">LUN</span><span class="dd"></span><span class="dg"></span></button>
@@ -262,12 +270,12 @@
             <span class="lib-sub">Videos por grupo muscular</span>
           </div>
           <div class="lib-grid">
-            <button type="button" class="lib-tile" data-muscle="Pierna Completa"><span class="lib-num">01</span><span class="lib-name">Pierna Completa</span><span class="lib-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
-            <button type="button" class="lib-tile" data-muscle="Espalda"><span class="lib-num">02</span><span class="lib-name">Espalda</span><span class="lib-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
-            <button type="button" class="lib-tile" data-muscle="Pecho"><span class="lib-num">03</span><span class="lib-name">Pecho</span><span class="lib-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
-            <button type="button" class="lib-tile" data-muscle="Hombros"><span class="lib-num">04</span><span class="lib-name">Hombros</span><span class="lib-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
-            <button type="button" class="lib-tile" data-muscle="Bíceps"><span class="lib-num">05</span><span class="lib-name">Bíceps</span><span class="lib-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
-            <button type="button" class="lib-tile" data-muscle="Tríceps"><span class="lib-num">06</span><span class="lib-name">Tríceps</span><span class="lib-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+            <button type="button" class="lib-tile" data-muscle="Pierna Completa"><span class="lib-num">01</span><span class="lib-name">Pierna Completa</span></button>
+            <button type="button" class="lib-tile" data-muscle="Espalda"><span class="lib-num">02</span><span class="lib-name">Espalda</span></button>
+            <button type="button" class="lib-tile" data-muscle="Pecho"><span class="lib-num">03</span><span class="lib-name">Pecho</span></button>
+            <button type="button" class="lib-tile" data-muscle="Hombros"><span class="lib-num">04</span><span class="lib-name">Hombros</span></button>
+            <button type="button" class="lib-tile" data-muscle="Bíceps"><span class="lib-num">05</span><span class="lib-name">Bíceps</span></button>
+            <button type="button" class="lib-tile" data-muscle="Tríceps"><span class="lib-num">06</span><span class="lib-name">Tríceps</span></button>
           </div>
         </section>
 
@@ -317,8 +325,13 @@
         <header class="sec-head">
           <span class="sec-eyebrow">Nutrición</span>
           <h1 class="sec-title">Comé<br>bien<span class="dot">.</span></h1>
-          <p class="sec-lead">Tu plato de cada día, con todo lo que necesitás para prepararlo.</p>
+          <p class="sec-lead">Anotá lo que comés cada día, con sus cantidades.</p>
         </header>
+
+        <div class="sin-alumno-aviso">
+          <p>Elegí un alumno para ver lo que come.</p>
+          <button type="button" class="adm-go green" data-elegir-alumno>Elegir alumno</button>
+        </div>
 
         <div class="days-bar" aria-label="Días de la semana">
           <button type="button" class="day-btn active" data-day="lun"><span class="dn">LUN</span><span class="dd"></span></button>
@@ -330,35 +343,27 @@
           <button type="button" class="day-btn" data-day="dom"><span class="dn">DOM</span><span class="dd"></span></button>
         </div>
 
-        <article class="comida-card">
-          <div class="comida-media">
-            <img alt="Plato de comida" class="comida-img" id="nutricionImg">
-            <span class="comida-dia" id="nutricionDiaTitulo">Lunes</span>
-            <h3 class="comida-title" id="nutricionPlatoTitulo">Cargando plato…</h3>
+        <article class="dia-card">
+          <div class="dia-top">
+            <h2 class="dia-nombre" id="nutricionDiaTitulo">Lunes</h2>
+            <span class="item-estado" id="comidasEstado" role="status"></span>
           </div>
-
-          <div class="comida-body">
-            <div class="comida-seccion">
-              <h4 class="comida-label">Ingredientes <span class="n" id="nutricionCount">0</span></h4>
-              <ul class="comida-lista" id="nutricionIngredientes">
-              </ul>
-            </div>
-
-            <div class="comida-seccion comida-prep">
-              <h4 class="comida-label">Preparación</h4>
-              <p class="comida-text" id="nutricionPreparacion">Cargando preparación…</p>
-            </div>
-
-            <div class="admin-edit-tools">
-              <button type="button" class="admin-pencil-btn green" id="btnEditarNutricionDirecto">Editar plato y foto</button>
-            </div>
-
-            <button type="button" class="btn-ver btn-ver-completo">
-              <span>Ver plan semanal</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
-          </div>
+          <p class="comidas-aviso" id="comidasAviso" hidden></p>
+          <div class="ejercicios-lista-container comidas-lista" id="comidasLista"></div>
+          <button type="button" class="btn-ver btn-ver-completo">
+            <span>Ver semana completa</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
         </article>
+
+        <!-- LISTA DE COMPRAS (igual para todos) -->
+        <section class="lib" aria-labelledby="comprasTitulo">
+          <div class="lib-head">
+            <h3 class="lib-title" id="comprasTitulo">Lista de compras</h3>
+            <span class="lib-sub">Qué tener en casa</span>
+          </div>
+          <div class="ejercicios-lista-container" id="comprasLista"></div>
+        </section>
 
         <section class="lib" aria-labelledby="ideasTitulo">
           <div class="lib-head">
@@ -370,6 +375,23 @@
 
       </div>
 
+      <!-- IDEAS DE UNA CATEGORÍA -->
+      <div class="view-categoria hidden">
+        <button type="button" class="btn-volver" id="btnVolverCategoria">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          <span>Nutrición</span>
+        </button>
+        <header class="sec-head compact">
+          <span class="sec-eyebrow">Ideas de comidas</span>
+          <h2 class="sec-title sm" id="categoriaTitulo"></h2>
+        </header>
+        <div class="admin-edit-tools">
+          <button type="button" class="admin-pencil-btn green" id="btnAgregarIdea">＋ Agregar idea</button>
+        </div>
+        <p class="ideas-vacio" id="categoriaVacia">Todavía no hay ideas en esta categoría.</p>
+        <div class="lib-grid" id="categoriaGrid"></div>
+      </div>
+
       <!-- VISTA SEMANAL COMPLETA -->
       <div class="view-full hidden">
         <button type="button" class="btn-volver">
@@ -378,7 +400,7 @@
         </button>
         <header class="sec-head compact">
           <span class="sec-eyebrow">Nutrición</span>
-          <h2 class="sec-title sm">Plan semanal<span class="dot">.</span></h2>
+          <h2 class="sec-title sm">Semana completa<span class="dot">.</span></h2>
         </header>
 
         <div class="scroll-container" id="nutricionScrollSemanal">
@@ -389,7 +411,7 @@
       <div class="view-idea hidden">
         <button type="button" class="btn-volver" id="btnVolverIdea">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-          <span>Ideas de comidas</span>
+          <span>Volver</span>
         </button>
 
         <article class="comida-card">
@@ -400,6 +422,8 @@
           </div>
 
           <div class="comida-body">
+            <p class="comida-text" id="ideaDescripcion" hidden></p>
+
             <div class="comida-seccion">
               <h4 class="comida-label">Ingredientes <span class="n" id="ideaCount">0</span></h4>
               <ul class="comida-lista" id="ideaIngredientes"></ul>
@@ -422,10 +446,28 @@
 
     <!-- PESTAÑA 4: PROGRESO -->
     <section id="sec-progreso" class="app-section">
-      <div class="card">
-        <div class="card-header"><h2>PROGRESO</h2></div>
-        <p>Aquí verás tus gráficos y registros de carga...</p>
+      <header class="sec-head">
+        <span class="sec-eyebrow">Progreso</span>
+        <h1 class="sec-title">Superate<span class="dot">.</span></h1>
+        <p class="sec-lead">Anotá lo que levantás y mirá cómo sube tu curva.</p>
+      </header>
+
+      <div class="stats" id="progresoStats">
+        <div class="stat"><strong id="statEjercicios">0</strong><span>Ejercicios anotados</span></div>
+        <div class="stat"><strong id="statMes">0</strong><span>Marcas del mes</span></div>
+        <div class="stat destacada"><strong id="statMejora">+0</strong><span>Kg de mejora</span></div>
       </div>
+      <p class="progreso-aviso" id="progresoAviso" hidden></p>
+
+      <div class="chips-grupos" id="progresoGrupos" aria-label="Grupos musculares"></div>
+      <div class="admin-edit-tools grupo-tools">
+        <button type="button" class="suave" id="btnAgregarGrupo">＋ Grupo</button>
+        <button type="button" class="suave" id="btnRenombrarGrupo">Renombrar grupo</button>
+        <button type="button" class="suave" id="btnEliminarGrupo">Eliminar grupo</button>
+      </div>
+
+      <div class="ejercicios-lista-container" id="progresoLista"></div>
+      <button type="button" class="suave ancho admin-only" id="btnAgregarEjercicioProgreso">＋ Agregar ejercicio</button>
     </section>
 
     <!-- PESTAÑA 5: INFO MÍ -->
@@ -602,31 +644,121 @@
     </div>
   </div>
 
-  <!-- MODAL DE EDICIÓN DE NUTRICIÓN -->
-  <div id="editNutriModal" class="overlay">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editNutriTitulo2">
+  <!-- MODAL: LO QUE COMIÓ -->
+  <div id="comidaModal" class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="comidaHeading">
       <div class="sheet-grip" aria-hidden="true"></div>
       <div class="sheet-head">
         <div>
-          <span class="sheet-eyebrow">Nutrición</span>
-          <h2 id="editNutriTitulo2">Editar plato y foto</h2>
+          <span class="sheet-eyebrow" id="comidaEyebrow">Comida</span>
+          <h2 id="comidaHeading">Agregar comida</h2>
         </div>
-        <button type="button" id="closeEditNutriModal" class="sheet-close" aria-label="Cerrar">✕</button>
+        <button type="button" id="closeComidaModal" class="sheet-close" aria-label="Cerrar">✕</button>
       </div>
-      <form id="editNutriForm" class="sheet-form">
-        <label class="field"><span>Título del plato</span>
-          <input type="text" id="editNutriTitulo" required>
+      <form id="comidaForm" class="sheet-form">
+        <label class="field"><span>Nombre</span>
+          <input type="text" id="comidaNombre" required maxlength="60" placeholder="Ej. Pollo con arroz">
         </label>
-        <label class="field"><span>Ingredientes (uno por línea)</span>
-          <textarea id="editNutriIngredientes" rows="4" placeholder="200 g de pollo&#10;80 g de arroz"></textarea>
+        <label class="field"><span>¿Qué comiste? (con g, kg, ml…)</span>
+          <textarea id="comidaDesc" rows="4" maxlength="600" placeholder="200 g de pechuga&#10;80 g de arroz&#10;1 cucharada de aceite"></textarea>
         </label>
-        <label class="field"><span>Preparación</span>
-          <textarea id="editNutriPrep" rows="3" required></textarea>
+        <button type="submit" class="sheet-submit">Guardar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PRODUCTO DE LA LISTA DE COMPRAS -->
+  <div id="compraModal" class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="compraHeading">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-eyebrow">Lista de compras</span>
+          <h2 id="compraHeading">Agregar producto</h2>
+        </div>
+        <button type="button" id="closeCompraModal" class="sheet-close" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="compraForm" class="sheet-form">
+        <label class="field"><span>Producto</span>
+          <input type="text" id="compraNombre" required maxlength="80" placeholder="Ej. Huevos">
         </label>
-        <label class="field"><span>Foto del plato</span>
-          <input type="file" id="editNutriImgFile" accept="image/*">
+        <label class="field"><span>Cantidad o detalle (opcional)</span>
+          <input type="text" id="compraCantidad" maxlength="60" placeholder="Ej. 1 docena">
         </label>
-        <button type="submit" class="sheet-submit">Guardar cambios</button>
+        <label class="field"><span>Categoría</span>
+          <select id="compraTipo"></select>
+        </label>
+        <button type="submit" class="sheet-submit">Guardar</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="habitoModal" class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="habitoHeading">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-eyebrow">Inicio</span>
+          <h2 id="habitoHeading">Agregar hábito</h2>
+        </div>
+        <button type="button" id="closeHabitoModal" class="sheet-close" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="habitoForm" class="sheet-form">
+        <label class="field"><span>Título</span>
+          <input type="text" id="habitoNombre" required maxlength="24" placeholder="Ej. Caminata">
+        </label>
+        <label class="field"><span>Descripción</span>
+          <input type="text" id="habitoDesc" maxlength="60" placeholder="Ej. 8.000 pasos">
+        </label>
+        <label class="field"><span>Ícono</span>
+          <select id="habitoIcono"></select>
+        </label>
+        <button type="submit" class="sheet-submit">Guardar</button>
+        <button type="button" class="suave" id="habitoEliminar">Eliminar hábito</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="nombreModal" class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="nombreHeading">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-eyebrow">Progreso</span>
+          <h2 id="nombreHeading">Nombre</h2>
+        </div>
+        <button type="button" id="closeNombreModal" class="sheet-close" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="nombreForm" class="sheet-form">
+        <label class="field"><span>Nombre</span>
+          <input type="text" id="nombreValor" required maxlength="50">
+        </label>
+        <button type="submit" class="sheet-submit">Guardar</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="marcaModal" class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="marcaHeading">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-eyebrow" id="marcaEjercicio">Ejercicio</span>
+          <h2 id="marcaHeading">Registrar marca</h2>
+        </div>
+        <button type="button" id="closeMarcaModal" class="sheet-close" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="marcaForm" class="sheet-form">
+        <label class="field"><span>Peso (kg)</span>
+          <input type="number" id="marcaPeso" required min="0.5" max="1000" step="any" inputmode="decimal" placeholder="80">
+        </label>
+        <label class="field"><span>Repeticiones</span>
+          <input type="number" id="marcaReps" required min="1" max="100" step="1" inputmode="numeric" placeholder="5">
+        </label>
+        <label class="field"><span>Fecha</span>
+          <input type="date" id="marcaFecha" required>
+        </label>
+        <button type="submit" class="sheet-submit">Guardar</button>
       </form>
     </div>
   </div>
@@ -645,6 +777,12 @@
       <form id="editIdeaForm" class="sheet-form">
         <label class="field"><span>Nombre del plato</span>
           <input type="text" id="editIdeaTitulo" required maxlength="60">
+        </label>
+        <label class="field"><span>Categoría</span>
+          <select id="editIdeaCategoria"></select>
+        </label>
+        <label class="field"><span>Descripción</span>
+          <textarea id="editIdeaDesc" rows="2"></textarea>
         </label>
         <label class="field"><span>Ingredientes (uno por línea)</span>
           <textarea id="editIdeaIngredientes" rows="4" placeholder="200 g de pollo&#10;80 g de arroz"></textarea>
@@ -692,7 +830,12 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=14"></script>
+  <div class="guia-visor" id="guiaVisor" role="dialog" aria-label="Guía" hidden>
+    <button type="button" class="guia-cerrar" id="guiaCerrar">Cerrar</button>
+    <div class="guia-hojas" id="guiaHojas"></div>
+  </div>
+  <script src="guia.js?v=1"></script>
   <script>
     (function () {
       // 1) Botones del inicio: simulan el click del ítem de menú correspondiente.
@@ -719,32 +862,28 @@
       if (tipDia) tipDia.textContent = DIAS[hoyIdx];
       if (tipText) tipText.textContent = TIPS[hoyIdx];
 
-      // 3) Hábitos de hoy (se guardan en este dispositivo y se reinician cada día).
-      var KEY = 'mh_habitos';
-      function fechaHoy() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-      function leer() {
-        try { var r = JSON.parse(localStorage.getItem(KEY) || '{}'); return r.fecha === fechaHoy() && Array.isArray(r.hechos) ? r.hechos : []; }
-        catch (e) { return []; }
+      // Calendario del mes (hoy queda marcado).
+      var MESES_CAL = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      var calMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      function pintarCalendario() {
+        var grid = document.getElementById('calGrid'); if (!grid) return;
+        var a = calMes.getFullYear(), m = calMes.getMonth(), ahora = new Date();
+        var hueco = (calMes.getDay() + 6) % 7, total = new Date(a, m + 1, 0).getDate();
+        var html = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (d) { return '<span class="cal-sem">' + d + '</span>'; }).join('');
+        for (var i = 0; i < hueco; i++) html += '<span></span>';
+        for (var d = 1; d <= total; d++) {
+          var esHoy = d === ahora.getDate() && m === ahora.getMonth() && a === ahora.getFullYear();
+          html += '<span class="cal-dia' + (esHoy ? ' hoy" aria-current="date' : '') + '">' + d + '</span>';
+        }
+        grid.innerHTML = html;
+        document.getElementById('calTitulo').textContent = MESES_CAL[m] + ' ' + a;
       }
-      function guardar(hechos) {
-        try { localStorage.setItem(KEY, JSON.stringify({ fecha: fechaHoy(), hechos: hechos })); } catch (e) {}
-      }
-      var hechos = leer();
-      var botones = document.querySelectorAll('.habito');
-      var count = document.getElementById('habitosCount'), bar = document.getElementById('habitosBar');
-      function pintar() {
-        botones.forEach(function (b) { b.setAttribute('aria-pressed', hechos.indexOf(b.getAttribute('data-habito')) !== -1 ? 'true' : 'false'); });
-        if (count) count.textContent = hechos.length + '/' + botones.length;
-        if (bar) bar.style.width = (botones.length ? (hechos.length / botones.length) * 100 : 0) + '%';
-      }
-      botones.forEach(function (b) {
-        b.addEventListener('click', function () {
-          var k = b.getAttribute('data-habito'), i = hechos.indexOf(k);
-          if (i === -1) hechos.push(k); else hechos.splice(i, 1);
-          guardar(hechos); pintar();
+      [['calAnterior', -1], ['calSiguiente', 1]].forEach(function (x) {
+        document.getElementById(x[0]).addEventListener('click', function () {
+          calMes = new Date(calMes.getFullYear(), calMes.getMonth() + x[1], 1); pintarCalendario();
         });
       });
-      pintar();
+      pintarCalendario();
 
       // 4) Tiras de días (entrenamiento y nutrición): número de fecha de esta semana y marca de "hoy".
       var ORDEN = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
