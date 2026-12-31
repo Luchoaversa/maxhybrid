@@ -2428,3 +2428,16 @@ body.is-admin .grupo-tools { margin: 0 0 12px; }
 
 /* Descripción en la tarjeta (hasta 3 líneas; completa al abrir el video) */
 .mini-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; white-space: pre-line; margin: 6px 2px 0; font-size: .9rem; line-height: 1.45; color: #bbb; }
+
+/* Reproductor en celular: caja con la forma del video */
+@media (max-width: 699px) {
+  #visorVideo { width: 96vw; max-width: 96vw; padding: 10px; }
+  .visor-caja .video-box { width: 100%; height: min(68vh, calc((96vw - 22px) / var(--ratio))); }
+}
+
+/* Pantalla completa del reproductor */
+.visor-grande { display: block; margin: 12px auto 0; padding: 12px 22px; border: 0; border-radius: 99px; background: #f2f2f2; color: #111; font: inherit; font-weight: 700; cursor: pointer; }
+.visor-salir { display: none; }
+.visor-caja.full { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: #000; }
+.visor-caja.full .video-box { width: min(100vw, calc((100vh - 70px) * var(--ratio))); height: min(100vh - 70px, 100vw / var(--ratio)); margin: 0; }
+.visor-caja.full .visor-salir { display: block; position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 2; padding: 8px 14px; border: 0; border-radius: 99px; background: #000b; color: #fff; font: inherit; cursor: pointer; }
