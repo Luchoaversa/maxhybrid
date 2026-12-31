@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=23">
   <link rel="stylesheet" href="guia.css?v=2">
 </head>
 <body>
@@ -816,6 +816,9 @@
         <label class="field"><span>Enlace del video (YouTube, Google Drive o .mp4 con https://)</span>
           <input type="url" id="editVideoLink" required placeholder="https://www.youtube.com/watch?v=...">
         </label>
+        <label class="field"><span>Descripción (opcional)</span>
+          <textarea id="editVideoDesc" rows="4" maxlength="600" placeholder="Cómo hacerlo, series, errores comunes…"></textarea>
+        </label>
         <button type="submit" class="sheet-submit">Guardar</button>
       </form>
     </div>
@@ -830,12 +833,12 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=21"></script>
   <div class="guia-visor" id="guiaVisor" role="dialog" aria-label="Guía" hidden>
     <button type="button" class="guia-cerrar" id="guiaCerrar">Cerrar</button>
     <div class="guia-hojas" id="guiaHojas"></div>
   </div>
-  <script src="guia.js?v=1"></script>
+  <script src="guia.js?v=2"></script>
   <script>
     (function () {
       // 1) Botones del inicio: simulan el click del ítem de menú correspondiente.
