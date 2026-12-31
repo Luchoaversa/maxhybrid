@@ -126,7 +126,6 @@ const CATEGORIA_ANTERIOR = { desayuno: 'desayuno_merienda', merienda: 'desayuno_
 const COMIDAS = [['desayuno', 'Desayuno'], ['almuerzo', 'Almuerzo'], ['merienda', 'Merienda'], ['cena', 'Cena'], ['snacks', 'Snacks'], ['preentreno', 'Preentreno']];
 const TIPOS = [['proteina', 'Proteínas'], ['carbos', 'Carbohidratos'], ['grasas', 'Grasas'], ['verduras', 'Verduras'], ['frutas', 'Frutas'], ['lacteos', 'Lácteos'], ['otros', 'Otros']];
 // Si la app queda en segundo plano más de este tiempo, se cierra la sesión.
-const MINUTOS_FUERA = 2;
 
 const DIAS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
 
@@ -210,9 +209,9 @@ function videoEmbedHTML(url, autoplay = false) {
   url = (url || '').trim();
   if (!/^https:\/\//i.test(url)) return '';
   const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
-  if (yt) return `<div class="video-box"><iframe src="https://www.youtube.com/embed/${yt[1]}${autoplay ? '?autoplay=1' : ''}" title="Video del ejercicio" allow="autoplay; fullscreen" allowfullscreen loading="lazy" style="width:100%;height:100%;border:0"></iframe></div>`;
+  if (yt) return `<div class="video-box"><iframe sandbox="allow-scripts allow-same-origin allow-presentation" src="https://www.youtube.com/embed/${yt[1]}${autoplay ? '?autoplay=1' : ''}" title="Video del ejercicio" allow="autoplay; fullscreen" allowfullscreen loading="lazy" style="width:100%;height:100%;border:0"></iframe></div>`;
   const dr = url.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
-  if (dr) return `<div class="video-box"><iframe src="https://drive.google.com/file/d/${dr[1]}/preview" title="Video del ejercicio" allowfullscreen loading="lazy" style="width:100%;height:100%;border:0"></iframe></div>`;
+  if (dr) return `<div class="video-box"><iframe sandbox="allow-scripts allow-same-origin allow-presentation" src="https://drive.google.com/file/d/${dr[1]}/preview" title="Video del ejercicio" allowfullscreen loading="lazy" style="width:100%;height:100%;border:0"></iframe></div>`;
   return `<div class="video-box"><video src="${escaparHTML(url)}" controls ${autoplay ? 'autoplay playsinline' : 'preload="metadata"'}></video></div>`;
 }
 
@@ -312,11 +311,16 @@ async function cargarPerfilYAplicacion(authUser) {
   await paso('crear perfil', db.runTransaction(async tx => {
     const actual = await tx.get(ref);
     if (!actual.exists) {
-      tx.set(ref, { email, display_name: email.split('@')[0], role: 'user', created_at: firebase.firestore.FieldValue.serverTimestamp() });
+      tx.set(ref, { email, display_name: email.split('@')[0], role: 'user', aprobado: false, created_at: firebase.firestore.FieldValue.serverTimestamp() });
     }
   }));
   const snap = await paso('leer perfil', ref.get());
   currentProfile = { id: authUser.uid, ...snap.data() };
+  if (currentProfile.role !== 'admin' && currentProfile.aprobado === false) {
+    await auth.signOut();
+    alert('Tu solicitud fue enviada. Vas a poder entrar cuando tu entrenador la acepte.');
+    return;
+  }
   verificarAdmin();
   document.getElementById('auth-screen').style.display = 'none';
   document.querySelectorAll('.app-section').forEach(s => s.classList.remove('active'));
@@ -349,7 +353,7 @@ function actualizarUIAdmin() {
 function renderUsuarios(wrap, filtro = '') {
   if (!wrap) return;
   const q = filtro.trim().toLowerCase();
-  const items = adminUsuarios.filter(u => !q || `${u.display_name || ''} ${u.email || ''}`.toLowerCase().includes(q));
+  const items = adminUsuarios.filter(u => u.aprobado !== false).filter(u => !q || `${u.display_name || ''} ${u.email || ''}`.toLowerCase().includes(q));
   wrap.innerHTML = '';
   if (!items.length) { const p = document.createElement('p'); p.className = 'adm-empty'; p.textContent = q ? 'No hay alumnos que coincidan.' : 'Todavía no hay alumnos registrados.'; wrap.appendChild(p); return; }
   items.forEach(u => {
@@ -364,7 +368,11 @@ function renderUsuarios(wrap, filtro = '') {
     const ok = document.createElement('span'); ok.className = 'adm-check'; ok.textContent = '✓';
     btn.append(av, info, ok);
     btn.addEventListener('click', () => seleccionarUsuario(u));
-    wrap.appendChild(btn);
+    if (wrap.id !== 'adminUsersList') { wrap.appendChild(btn); return; }
+    const fila = document.createElement('div'); fila.className = 'adm-fila';
+    const del = botonAdmin('Eliminar', 'adm-eliminar', () => eliminarAlumno(u));
+    fila.append(btn, del);
+    wrap.appendChild(fila);
   });
 }
 function renderTodasLasListas() {
@@ -390,6 +398,46 @@ function cerrarHojaUsuarios() {
   document.getElementById('uSheet')?.classList.remove('open');
   document.getElementById('uSheetOverlay')?.classList.remove('open');
 }
+function botonAdmin(texto, clase, accion) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = clase; b.textContent = texto;
+  b.addEventListener('click', accion);
+  return b;
+}
+function renderSolicitudes() {
+  const lista = document.getElementById('adminUsersList'); if (!lista) return;
+  let caja = document.getElementById('adminSolicitudes');
+  if (!caja) { caja = document.createElement('div'); caja.id = 'adminSolicitudes'; lista.before(caja); }
+  const pendientes = adminUsuarios.filter(u => u.aprobado === false);
+  caja.hidden = !pendientes.length;
+  caja.innerHTML = `<b>Solicitudes pendientes (${pendientes.length})</b>`;
+  pendientes.forEach(u => {
+    const fila = document.createElement('div'); fila.className = 'adm-solicitud';
+    const mail = document.createElement('span'); mail.textContent = u.email || u.id;
+    fila.append(mail,
+      botonAdmin('Aceptar', 'adm-aceptar', () => aceptarAlumno(u)),
+      botonAdmin('Rechazar', 'adm-eliminar', () => eliminarAlumno(u)));
+    caja.appendChild(fila);
+  });
+}
+async function aceptarAlumno(u) {
+  try {
+    await db.collection('profiles').doc(u.id).update({ aprobado: true });
+    await cargarListaUsuarios(); mostrarToast('Alumno aceptado');
+  } catch (e) { informar(e, 'No se pudo aceptar. Revisá las reglas de Firebase.'); }
+}
+async function eliminarAlumno(u) {
+  if (!confirm(`¿Eliminar a ${u.email}? Se borran su plan, sus comidas y su progreso.`)) return;
+  try {
+    const plan = db.collection('user_plans').doc(u.id);
+    const fotos = await plan.collection('media').get();
+    await Promise.all(fotos.docs.map(d => d.ref.delete()));
+    await Promise.all([plan.delete(), db.collection('comidas_usuario').doc(u.id).delete(), db.collection('progreso_usuario').doc(u.id).delete()]);
+    await db.collection('profiles').doc(u.id).delete();
+    if (u.id === currentTargetUserId) sinAlumno();
+    await cargarListaUsuarios(); mostrarToast('Eliminado');
+  } catch (e) { informar(e, 'No se pudo eliminar. Revisá las reglas de Firebase.'); }
+}
 async function cargarListaUsuarios() {
   const wrap = document.getElementById('adminUsersList');
   if (!wrap) return;
@@ -399,6 +447,7 @@ async function cargarListaUsuarios() {
   catch (error) { wrap.innerHTML = '<p class="adm-empty">No se pudieron cargar los alumnos.</p>'; throw error; }
   adminUsuarios = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(u => u.role !== 'admin');
   renderTodasLasListas();
+  renderSolicitudes();
   actualizarUIAdmin();
 }
 function iniciarControlesAdmin() {
@@ -458,6 +507,7 @@ function inicializarInterfaz() {
     try {
       const email = authEmail.value.trim().toLowerCase(); const password = authPassword.value;
       if (isRegistering && password.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
+      marcarActividad();
       // El resto (cargar perfil y plan) lo hace onAuthStateChanged.
       if (isRegistering) await auth.createUserWithEmailAndPassword(email, password);
       else await auth.signInWithEmailAndPassword(email, password);
@@ -1110,36 +1160,65 @@ function inicializarContenidoGeneral() {
   });
 
   /* ---------- BIBLIOTECA DE VIDEOS ---------- */
+  function verVideo(v) {
+    let d = $('visorVideo');
+    if (!d) {
+      d = document.createElement('dialog'); d.id = 'visorVideo';
+      d.addEventListener('close', () => { d.innerHTML = ''; });
+      d.addEventListener('click', e => { if (e.target === d) d.close(); });
+      document.body.appendChild(d);
+    }
+    d.innerHTML = `<div class="visor-top"><b>${escaparHTML(v.nombre)}</b><button type="button" aria-label="Cerrar">✕</button></div><div class="visor-caja">${videoEmbedHTML(v.url, true) || '<div class="video-vacio">No se pudo cargar el video.</div>'}</div>${v.descripcion ? `<p class="media-desc">${escaparHTML(v.descripcion)}</p>` : ''}`;
+    d.querySelector('button').addEventListener('click', () => d.close());
+    d.showModal();
+  }
   window.renderVideosMusculo = musculo => {
     musculoActual = musculo;
     const wrap = $('muscleVideosList'); if (!wrap) return;
+    let buscar = $('buscarVideo');
+    if (!buscar) {
+      buscar = document.createElement('input'); buscar.id = 'buscarVideo'; buscar.type = 'search';
+      buscar.placeholder = 'Buscar ejercicio'; buscar.setAttribute('aria-label', 'Buscar ejercicio');
+      wrap.before(buscar);
+      buscar.addEventListener('input', () => {
+        const q = buscar.value.trim().toLowerCase();
+        wrap.querySelectorAll('.media-card').forEach(c => { c.hidden = !c.dataset.nombre.includes(q); });
+      });
+    }
+    buscar.value = '';
     wrap.innerHTML = '';
     const lista = contenidoVideos[musculo] || [];
+    // Videos guardados sin identificador: se les asigna uno para poder editarlos.
+    lista.forEach(v => { if (!v.id) v.id = nuevoId(); });
+    buscar.hidden = lista.length < 6;
     if (!lista.length) wrap.innerHTML = '<p class="videos-vacio">Todavía no hay videos en este grupo muscular.</p>';
     lista.forEach(v => {
       const yt = (v.url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+      const dr = (v.url || '').match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+      const foto = yt ? `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` : dr ? `https://drive.google.com/thumbnail?id=${dr[1]}&sz=w480` : '';
       const card = document.createElement('article'); card.className = 'media-card';
-      card.innerHTML = `<div class="media-top"><b>${escaparHTML(v.nombre)}</b></div><div class="media-container"><div class="media-placeholder${yt ? ' con-thumb' : ''}" role="button" tabindex="0" aria-label="Reproducir ${escaparHTML(v.nombre)}"><span class="play">${ICONO_PLAY}</span><span>Reproducir video</span></div></div><div class="admin-edit-tools"><button type="button" class="admin-pencil-btn" data-edit>Editar</button><button type="button" class="admin-trash-btn" data-delete>Eliminar</button></div>`;
-      const cont = card.querySelector('.media-container'), ph = card.querySelector('.media-placeholder');
-      if (yt) cont.style.background = `#000 url("https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg") center / cover no-repeat`;
-      const reproducir = () => { cont.style.background = '#000'; cont.innerHTML = videoEmbedHTML(v.url, true) || '<div class="video-vacio">No se pudo cargar el video.</div>'; };
-      ph.addEventListener('click', reproducir);
-      ph.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reproducir(); } });
-      card.querySelector('[data-edit]')?.addEventListener('click', () => abrirFormularioVideo(v.id));
+      card.dataset.nombre = (v.nombre || '').toLowerCase();
+      card.innerHTML = `<button type="button" class="mini">${foto ? `<img src="${foto}" alt="" loading="lazy">` : ''}<span class="mini-play">▶</span></button><b class="mini-nombre">${escaparHTML(v.nombre)}</b>${v.descripcion ? `<p class="mini-desc">${escaparHTML(v.descripcion)}</p>` : ''}<div class="admin-edit-tools"><button type="button" class="admin-pencil-btn" data-edit>Editar</button><button type="button" class="admin-trash-btn" data-delete>Eliminar</button></div>`;
+      card.querySelector('.mini img')?.addEventListener('error', e => e.target.remove());
+      card.querySelector('.mini').addEventListener('click', () => verVideo(v));
+      card.querySelector('[data-edit]')?.addEventListener('click', () => abrirFormularioVideo(v));
       card.querySelector('[data-delete]')?.addEventListener('click', () => eliminarVideo(v.id));
       wrap.appendChild(card);
     });
   };
 
-  function abrirFormularioVideo(id) {
+
+  let videoEditado = null;
+  function abrirFormularioVideo(v) {
     try {
       exigirAdmin();
-      editingVideoId = id;
-      const v = id ? (contenidoVideos[musculoActual] || []).find(x => x.id === id) : null;
+      editingVideoId = v ? v.id : null;
+      videoEditado = v ? { ...v } : null;
       $('editVideoHeading').textContent = v ? 'Editar video' : 'Agregar video';
       $('editVideoGrupo').textContent = musculoActual;
       $('editVideoNombre').value = v?.nombre || '';
       $('editVideoLink').value = v?.url || '';
+      $('editVideoDesc').value = v?.descripcion || '';
       modalVideo.classList.add('active-modal');
     } catch (e) { informar(e); }
   }
@@ -1150,11 +1229,14 @@ function inicializarContenidoGeneral() {
     const previo = structuredClone(contenidoVideos);
     try {
       exigirAdmin();
-      const nombre = $('editVideoNombre').value.trim(), url = $('editVideoLink').value.trim();
+      const nombre = $('editVideoNombre').value.trim(), url = $('editVideoLink').value.trim(), descripcion = $('editVideoDesc').value.trim();
       if (!/^https:\/\//i.test(url)) throw new Error('El enlace del video debe empezar con https://');
       const lista = contenidoVideos[musculoActual] = contenidoVideos[musculoActual] || [];
-      if (editingVideoId) Object.assign(lista.find(x => x.id === editingVideoId), { nombre, url });
-      else lista.push({ id: nuevoId(), nombre, url });
+      // Se busca por identificador y, si cambió al recargar la lista, por nombre y enlace originales.
+      const actual = videoEditado && (lista.find(x => editingVideoId && x.id === editingVideoId)
+        || lista.find(x => x.nombre === videoEditado.nombre && x.url === videoEditado.url));
+      if (actual) Object.assign(actual, { id: actual.id || nuevoId(), nombre, url, descripcion });
+      else lista.push({ id: nuevoId(), nombre, url, descripcion });
       await paso('guardar video', guardarVideos());
       modalVideo.classList.remove('active-modal');
       window.renderVideosMusculo(musculoActual);
@@ -1510,34 +1592,35 @@ function inicializarHabitosYProgreso() {
 }
 
 /* ---------- ARRANQUE ---------- */
-// En el celular la app puede quedar abierta en segundo plano: al volver después de un rato, se pide ingresar otra vez.
-function cerrarSesionAlSalir() {
-  let salida = 0;
-  const salir = () => { salida = salida || Date.now(); };
-  const volver = async () => {
-    const vencida = salida && Date.now() - salida >= MINUTOS_FUERA * 60000;
-    salida = 0;
-    if (!vencida || !auth.currentUser) return;
-    document.getElementById('auth-screen').style.display = 'flex';
-    try { await auth.signOut(); } finally { location.reload(); }
-  };
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' ? salir() : volver());
-  window.addEventListener('pagehide', salir);
-  window.addEventListener('pageshow', volver);
+// La sesión se cierra recién después de una hora sin usar la app (cambiar de pestaña no la cierra).
+const CLAVE_ACTIVIDAD = 'mh_ultima_actividad', MAX_INACTIVO = 60 * 60 * 1000;
+let actividadMemoria = 0;
+function ultimaActividad() { try { return Number(localStorage.getItem(CLAVE_ACTIVIDAD)) || actividadMemoria; } catch { return actividadMemoria; } }
+function marcarActividad() { actividadMemoria = Date.now(); try { localStorage.setItem(CLAVE_ACTIVIDAD, actividadMemoria); } catch {} }
+const sesionVencida = () => ultimaActividad() > 0 && Date.now() - ultimaActividad() > MAX_INACTIVO;
+async function cerrarPorInactividad() {
+  document.getElementById('auth-screen').style.display = 'flex';
+  try { await auth.signOut(); } finally { location.reload(); }
+}
+function controlarInactividad() {
+  const revisar = () => { if (auth.currentUser && sesionVencida()) { cerrarPorInactividad(); return true; } return false; };
+  const usar = () => { if (auth.currentUser && !revisar()) marcarActividad(); };
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(t => document.addEventListener(t, usar, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisar(); });
+  setInterval(revisar, 30000);
 }
 async function iniciarAplicacion() {
   inicializarInterfaz();
   const authScreen = document.getElementById('auth-screen');
   if (!firebaseReady) { authScreen.style.display = 'flex'; return; }
   authScreen.style.display = 'none'; // evita el parpadeo del login si ya hay sesión
-  // La sesión NO se guarda: cada vez que se abre la app (PC o celular) hay que iniciar de nuevo.
-  try { await auth.setPersistence(firebase.auth.Auth.Persistence.NONE); }
+  try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); }
   catch (e) { console.warn('No se pudo fijar la persistencia de sesión', e); }
-  try { await auth.signOut(); } // borra sesiones que hayan quedado guardadas de la versión anterior
-  catch (e) { console.warn('No se pudo cerrar la sesión anterior', e); }
-  cerrarSesionAlSalir();
+  controlarInactividad();
   auth.onAuthStateChanged(async user => {
     if (user) {
+      if (sesionVencida()) return cerrarPorInactividad();
+      marcarActividad();
       try { await cargarPerfilYAplicacion(user); }
       catch (err) { authScreen.style.display = 'flex'; informar(err, 'No se pudo cargar tu perfil o tu plan. Revisá que hayas pegado las reglas de Firestore.'); }
     } else {
