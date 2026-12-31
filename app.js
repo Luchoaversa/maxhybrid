@@ -1175,16 +1175,13 @@ function inicializarContenidoGeneral() {
     const ratio = esDrive && mini?.naturalHeight ? mini.naturalWidth / mini.naturalHeight : /\/shorts\//.test(v.url || '') ? 9 / 16 : 16 / 9;
     d.style.setProperty('--ratio', ratio);
     const caja = d.querySelector('.visor-caja');
+    caja.classList.toggle('apaisado', ratio > 1);
     const grande = document.createElement('button');
     grande.type = 'button'; grande.className = 'visor-grande'; grande.textContent = '⛶ Pantalla completa';
     const salir = document.createElement('button');
     salir.type = 'button'; salir.className = 'visor-salir'; salir.textContent = '✕ Salir';
     caja.after(grande); caja.append(salir);
     grande.addEventListener('click', async () => {
-      // Video apaisado: si el celular queda vertical, el CSS lo gira para que llene la pantalla.
-      const video = caja.querySelector('video');
-      const apaisado = esDrive ? mini?.naturalWidth > mini?.naturalHeight : video ? video.videoWidth > video.videoHeight : ratio > 1;
-      caja.classList.toggle('apaisado', apaisado);
       caja.classList.add('full'); // en iPhone alcanza con esto
       try { await caja.requestFullscreen(); if (ratio > 1) await screen.orientation.lock('landscape'); } catch {}
     });
@@ -1194,6 +1191,20 @@ function inicializarContenidoGeneral() {
     });
     caja.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) caja.classList.remove('full'); });
     d.showModal();
+    // Drive acomoda mal su reproductor en cajas chicas: se dibuja a 640 px de ancho y se achica.
+    const marco = esDrive && caja.querySelector('iframe');
+    if (marco) {
+      const box = marco.parentElement;
+      const ajustar = () => {
+        const w = box.clientWidth, h = box.clientHeight;
+        if (!w || !h) return;
+        const base = Math.max(w, 640), escala = w / base;
+        Object.assign(box.style, { position: 'relative', overflow: 'hidden' });
+        Object.assign(marco.style, { position: 'absolute', top: '0', left: '0', width: base + 'px', height: h / escala + 'px', transformOrigin: '0 0', transform: `scale(${escala})` });
+      };
+      ajustar();
+      new ResizeObserver(ajustar).observe(box);
+    }
   }
   window.renderVideosMusculo = musculo => {
     musculoActual = musculo;
