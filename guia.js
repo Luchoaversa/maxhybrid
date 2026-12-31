@@ -22,7 +22,7 @@
     hojas.textContent = 'Cargando guía…';
     $('guiaVisor').hidden = false;
     document.body.style.overflow = 'hidden';
-    const marca = auth.currentUser?.email || '';
+    const marca = 'MAX HYBRID';
     try {
       for (let i = 1; i <= total; i++) {
         const snap = await col().doc('p' + i).get();
