@@ -1160,7 +1160,7 @@ function inicializarContenidoGeneral() {
   });
 
   /* ---------- BIBLIOTECA DE VIDEOS ---------- */
-  function verVideo(v) {
+  function verVideo(v, mini) {
     let d = $('visorVideo');
     if (!d) {
       d = document.createElement('dialog'); d.id = 'visorVideo';
@@ -1170,6 +1170,25 @@ function inicializarContenidoGeneral() {
     }
     d.innerHTML = `<div class="visor-top"><b>${escaparHTML(v.nombre)}</b><button type="button" aria-label="Cerrar">✕</button></div><div class="visor-caja">${videoEmbedHTML(v.url, true) || '<div class="video-vacio">No se pudo cargar el video.</div>'}</div>${v.descripcion ? `<p class="media-desc">${escaparHTML(v.descripcion)}</p>` : ''}`;
     d.querySelector('button').addEventListener('click', () => d.close());
+    // Forma del video: se toma de la miniatura de Drive; YouTube es 16:9 (Shorts 9:16).
+    const esDrive = /drive\.google\.com/.test(v.url || '');
+    const ratio = esDrive && mini?.naturalHeight ? mini.naturalWidth / mini.naturalHeight : /\/shorts\//.test(v.url || '') ? 9 / 16 : 16 / 9;
+    d.style.setProperty('--ratio', ratio);
+    const caja = d.querySelector('.visor-caja');
+    const grande = document.createElement('button');
+    grande.type = 'button'; grande.className = 'visor-grande'; grande.textContent = '⛶ Pantalla completa';
+    const salir = document.createElement('button');
+    salir.type = 'button'; salir.className = 'visor-salir'; salir.textContent = '✕ Salir';
+    caja.after(grande); caja.append(salir);
+    grande.addEventListener('click', async () => {
+      caja.classList.add('full'); // en iPhone alcanza con esto
+      try { await caja.requestFullscreen(); if (ratio > 1) await screen.orientation.lock('landscape'); } catch {}
+    });
+    salir.addEventListener('click', () => {
+      caja.classList.remove('full');
+      if (document.fullscreenElement) document.exitFullscreen();
+    });
+    caja.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) caja.classList.remove('full'); });
     d.showModal();
   }
   window.renderVideosMusculo = musculo => {
@@ -1200,7 +1219,7 @@ function inicializarContenidoGeneral() {
       card.dataset.nombre = (v.nombre || '').toLowerCase();
       card.innerHTML = `<button type="button" class="mini">${foto ? `<img src="${foto}" alt="" loading="lazy">` : ''}<span class="mini-play">▶</span></button><b class="mini-nombre">${escaparHTML(v.nombre)}</b>${v.descripcion ? `<p class="mini-desc">${escaparHTML(v.descripcion)}</p>` : ''}<div class="admin-edit-tools"><button type="button" class="admin-pencil-btn" data-edit>Editar</button><button type="button" class="admin-trash-btn" data-delete>Eliminar</button></div>`;
       card.querySelector('.mini img')?.addEventListener('error', e => e.target.remove());
-      card.querySelector('.mini').addEventListener('click', () => verVideo(v));
+      card.querySelector('.mini').addEventListener('click', () => verVideo(v, card.querySelector('.mini img')));
       card.querySelector('[data-edit]')?.addEventListener('click', () => abrirFormularioVideo(v));
       card.querySelector('[data-delete]')?.addEventListener('click', () => eliminarVideo(v.id));
       wrap.appendChild(card);
