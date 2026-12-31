@@ -1181,6 +1181,10 @@ function inicializarContenidoGeneral() {
     salir.type = 'button'; salir.className = 'visor-salir'; salir.textContent = '✕ Salir';
     caja.after(grande); caja.append(salir);
     grande.addEventListener('click', async () => {
+      // Video apaisado: si el celular queda vertical, el CSS lo gira para que llene la pantalla.
+      const video = caja.querySelector('video');
+      const apaisado = esDrive ? mini?.naturalWidth > mini?.naturalHeight : video ? video.videoWidth > video.videoHeight : ratio > 1;
+      caja.classList.toggle('apaisado', apaisado);
       caja.classList.add('full'); // en iPhone alcanza con esto
       try { await caja.requestFullscreen(); if (ratio > 1) await screen.orientation.lock('landscape'); } catch {}
     });
